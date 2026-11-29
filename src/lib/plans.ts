@@ -66,7 +66,8 @@ export const PLANS: Record<PlanKey, PlanDefinition> = {
     badge: "Most Popular",
     features: [
       "Everything in Startup Listing",
-      "Pitch deck, Market Research, Financial Model & 3 mock pitch sessions",
+      "Pitch deck, Market Research & Financial Model",
+      "3 mock pitch sessions",
       "5 guaranteed investor meetings",
       "Investor readiness support for 6 months",
     ],
