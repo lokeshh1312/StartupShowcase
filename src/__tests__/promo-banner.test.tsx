@@ -18,13 +18,14 @@ vi.mock("next/navigation", () => ({
 describe("PromoBanner Component", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-25T12:00:00Z"));
     currentPathname = "/";
     document.body.style.overflow = "";
     vi.clearAllMocks();
   });
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
+    vi.clearAllTimers();
     vi.useRealTimers();
   });
 
@@ -158,8 +159,8 @@ describe("PromoBanner Component", () => {
   });
 
   it("is not rendered when current time is after the end date", () => {
-    // End date is 2026-11-30T23:59:59+05:30
-    vi.setSystemTime(new Date("2026-12-01T00:00:00Z"));
+    // End date is 2026-12-10T23:59:59-05:00 (2026-12-11T04:59:59Z)
+    vi.setSystemTime(new Date("2026-12-11T05:00:00Z"));
 
     render(<PromoBanner />);
 
@@ -168,6 +169,25 @@ describe("PromoBanner Component", () => {
     });
 
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("renders closed deadline state between 30 Nov and 10 Dec 2026", () => {
+    vi.setSystemTime(new Date("2026-12-05T12:00:00Z"));
+
+    render(<PromoBanner />);
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeDefined();
+    expect(screen.getByText("Deadline ended: 30 Nov 2026")).toBeDefined();
+    expect(
+      screen.getByText(
+        "Grant submissions are closed. Results will be announced on 10 Dec 2026."
+      )
+    ).toBeDefined();
   });
 
   it("is not rendered on /admin routes", () => {
@@ -237,7 +257,12 @@ describe("PromoBanner Component", () => {
     expect(amounts).toHaveLength(5);
 
     // Two chips
-    expect(screen.getByText("Deadline: 30 Nov 2026")).toBeDefined();
+    const { local, eastern } = promoConfig.formatDeadlineLocal();
+    const expectedDeadlineText =
+      local === eastern
+        ? `Deadline: ${eastern}`
+        : `Deadline: ${local} (${eastern})`;
+    expect(screen.getByText(expectedDeadlineText)).toBeDefined();
     expect(
       screen.getByText("Result Announcement: 10 Dec 2026")
     ).toBeDefined();

@@ -5,6 +5,9 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { CalendarDays, Megaphone, X } from "lucide-react";
 import { isPromoBannerActive } from "@/lib/promo-banner";
+// TEMPORARY: remove after the 10 Dec 2026 results announcement
+import { isGrantDeadlinePassed, formatDeadlineLocal } from "@/lib/promo-banner";
+import { DeadlineCountdown } from "@/components/common/deadline-countdown";
 
 const PRIZE_ROWS = [
   { place: "1", suffix: "st", amount: "$10K" },
@@ -234,27 +237,49 @@ export function PromoBanner() {
             ))}
           </div>
 
+          {/* TEMPORARY: remove after the 10 Dec 2026 results announcement */}
+          {/* Grant deadline countdown */}
+          <DeadlineCountdown variant="popup" className="my-1 sm:my-0" />
+
           {/* Two outlined orange chips */}
-          <div className="flex flex-col sm:flex-row items-center justify-center w-full max-w-[300px] sm:max-w-none sm:w-auto gap-2 sm:gap-[1.2cqw]">
-            <div className="inline-flex items-center justify-center w-full sm:w-auto rounded-full font-semibold text-[#12295c] bg-white/70 border border-[#ff6600] text-[13px] sm:text-[1.6cqw] px-3 py-1.5 sm:px-[1.8cqw] sm:py-[0.5cqw] gap-1.5 sm:gap-[0.6cqw]">
-              <CalendarDays className="w-4 h-4 sm:w-[1.9cqw] sm:h-[1.9cqw] text-[#ff6600] shrink-0" />
-              <span>Deadline: 30 Nov 2026</span>
-            </div>
-
-            <div
-              aria-hidden="true"
-              className="hidden sm:block w-px h-[2.4cqw] bg-[#ff6600]/45 shrink-0"
-            />
-
-            <div className="inline-flex items-center justify-center w-full sm:w-auto rounded-full font-semibold text-[#12295c] bg-white/70 border border-[#ff6600] text-[13px] sm:text-[1.6cqw] px-3 py-1.5 sm:px-[1.8cqw] sm:py-[0.5cqw] gap-1.5 sm:gap-[0.6cqw]">
-              <Megaphone className="w-4 h-4 sm:w-[1.9cqw] sm:h-[1.9cqw] text-[#ff6600] shrink-0" />
-              <span>Result Announcement: 10 Dec 2026</span>
-            </div>
-          </div>
+          <DeadlineChips />
         </div>
       </div>
     </div>
   );
 
   return createPortal(modalContent, document.body);
+}
+
+// TEMPORARY: remove after the 10 Dec 2026 results announcement
+/** Dynamic deadline chip that shows local time before deadline, and "ended" text after. */
+function DeadlineChips() {
+  const closed = isGrantDeadlinePassed();
+  const { local, eastern } = formatDeadlineLocal();
+  const isLocalSameAsEastern = local === eastern;
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-center w-full max-w-[300px] sm:max-w-none sm:w-auto gap-2 sm:gap-[1.2cqw]">
+      <div className="inline-flex items-center justify-center w-full sm:w-auto rounded-full font-semibold text-[#12295c] bg-white/70 border border-[#ff6600] text-[13px] sm:text-[1.6cqw] px-3 py-1.5 sm:px-[1.8cqw] sm:py-[0.5cqw] gap-1.5 sm:gap-[0.6cqw]">
+        <CalendarDays className="w-4 h-4 sm:w-[1.9cqw] sm:h-[1.9cqw] text-[#ff6600] shrink-0" />
+        <span>
+          {closed
+            ? "Deadline ended: 30 Nov 2026"
+            : isLocalSameAsEastern
+              ? `Deadline: ${eastern}`
+              : `Deadline: ${local} (${eastern})`}
+        </span>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="hidden sm:block w-px h-[2.4cqw] bg-[#ff6600]/45 shrink-0"
+      />
+
+      <div className="inline-flex items-center justify-center w-full sm:w-auto rounded-full font-semibold text-[#12295c] bg-white/70 border border-[#ff6600] text-[13px] sm:text-[1.6cqw] px-3 py-1.5 sm:px-[1.8cqw] sm:py-[0.5cqw] gap-1.5 sm:gap-[0.6cqw]">
+        <Megaphone className="w-4 h-4 sm:w-[1.9cqw] sm:h-[1.9cqw] text-[#ff6600] shrink-0" />
+        <span>Result Announcement: 10 Dec 2026</span>
+      </div>
+    </div>
+  );
 }
