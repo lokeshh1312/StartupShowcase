@@ -182,12 +182,49 @@ describe("PromoBanner Component", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeDefined();
-    expect(screen.getByText("Deadline ended: 30 Nov 2026")).toBeDefined();
+    expect(screen.getByText("Deadline ended: 30 November 2026")).toBeDefined();
     expect(
       screen.getByText(
         "Grant submissions are closed. Results will be announced on 10 Dec 2026."
       )
     ).toBeDefined();
+  });
+
+  it("switches DeadlineChips to closed text on 1s tick without reopening popup", () => {
+    const deadlineMs = new Date(promoConfig.GRANT_DEADLINE).getTime();
+    vi.setSystemTime(new Date(deadlineMs - 2000));
+
+    render(<PromoBanner />);
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
+
+    expect(screen.getByText("Deadline: 30 November 2026")).toBeDefined();
+
+    // Advance 1s past the deadline
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.getByText("Deadline ended: 30 November 2026")).toBeDefined();
+  });
+
+  it("renders both chips in the same single-row container", () => {
+    render(<PromoBanner />);
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
+
+    const chipsContainer = screen.getByTestId("deadline-chips");
+    expect(chipsContainer.className).toContain("min-[340px]:flex-row");
+    expect(chipsContainer.className).not.toContain("sm:flex-row");
+    expect(chipsContainer.textContent).toContain("Deadline: 30 November 2026");
+    expect(chipsContainer.textContent).toContain("Results: 10 Dec 2026");
+    expect(chipsContainer.textContent).toContain(
+      "Result Announcement: 10 Dec 2026"
+    );
   });
 
   it("is not rendered on /admin routes", () => {
@@ -257,12 +294,7 @@ describe("PromoBanner Component", () => {
     expect(amounts).toHaveLength(5);
 
     // Two chips
-    const { local, eastern } = promoConfig.formatDeadlineLocal();
-    const expectedDeadlineText =
-      local === eastern
-        ? `Deadline: ${eastern}`
-        : `Deadline: ${local} (${eastern})`;
-    expect(screen.getByText(expectedDeadlineText)).toBeDefined();
+    expect(screen.getByText("Deadline: 30 November 2026")).toBeDefined();
     expect(
       screen.getByText("Result Announcement: 10 Dec 2026")
     ).toBeDefined();

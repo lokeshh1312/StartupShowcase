@@ -34,7 +34,7 @@ export function DeadlineStrip() {
   return (
     <div
       data-testid="deadline-strip"
-      className="w-full bg-[#ff6600] py-2.5 px-4 sm:px-6"
+      className="mt-[30px] w-full bg-[#ff6600] py-2.5 px-4 sm:px-6"
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 text-center">
         {closed ? (

@@ -12,7 +12,6 @@ import {
   getTimeLeft,
   isGrantDeadlinePassed,
   isPromoBannerActive,
-  formatDeadlineLocal,
 } from "@/lib/promo-banner";
 import { DeadlineCountdown } from "@/components/common/deadline-countdown";
 import { DeadlineStrip } from "@/components/common/deadline-strip";
@@ -102,37 +101,6 @@ describe("promo-banner deadline helpers", () => {
       );
     });
   });
-
-  describe("formatDeadlineLocal", () => {
-    it("formats local and eastern times for Asia/Kolkata", () => {
-      const res = formatDeadlineLocal(undefined, "en-US", "Asia/Kolkata");
-      expect(res.local).toBe("Dec 1, 2026, 10:29 AM GMT+5:30");
-      expect(res.eastern).toBe("Nov 30, 2026, 11:59 PM EST");
-    });
-
-    it("formats local and eastern times for America/Los_Angeles", () => {
-      const res = formatDeadlineLocal(
-        undefined,
-        "en-US",
-        "America/Los_Angeles"
-      );
-      expect(res.local).toBe("Nov 30, 2026, 8:59 PM PST");
-      expect(res.eastern).toBe("Nov 30, 2026, 11:59 PM EST");
-    });
-
-    it("returns identical local and eastern strings for America/New_York", () => {
-      const res = formatDeadlineLocal(undefined, "en-US", "America/New_York");
-      expect(res.local).toBe("Nov 30, 2026, 11:59 PM EST");
-      expect(res.eastern).toBe("Nov 30, 2026, 11:59 PM EST");
-      expect(res.local).toBe(res.eastern);
-    });
-
-    it("formats local and eastern times for Europe/London", () => {
-      const res = formatDeadlineLocal(undefined, "en-US", "Europe/London");
-      expect(res.local).toBe("Dec 1, 2026, 4:59 AM GMT");
-      expect(res.eastern).toBe("Nov 30, 2026, 11:59 PM EST");
-    });
-  });
 });
 
 describe("DeadlineCountdown component", () => {
@@ -208,7 +176,9 @@ describe("DeadlineStrip component", () => {
 
     render(<DeadlineStrip />);
 
-    expect(screen.getByTestId("deadline-strip")).toBeDefined();
+    const strip = screen.getByTestId("deadline-strip");
+    expect(strip).toBeDefined();
+    expect(strip.className).toContain("mt-[30px]");
     expect(
       screen.getByText("$10,000 Grant: submissions close in")
     ).toBeDefined();
@@ -221,7 +191,9 @@ describe("DeadlineStrip component", () => {
 
     render(<DeadlineStrip />);
 
-    expect(screen.getByTestId("deadline-strip")).toBeDefined();
+    const strip = screen.getByTestId("deadline-strip");
+    expect(strip).toBeDefined();
+    expect(strip.className).toContain("mt-[30px]");
     expect(
       screen.getByText(
         "Grant submissions are closed. Results will be announced on 10 Dec 2026."

@@ -49,39 +49,3 @@ export function getTimeLeft(
 export function isGrantDeadlinePassed(now: Date = new Date()): boolean {
   return now.getTime() > new Date(GRANT_DEADLINE).getTime();
 }
-
-/**
- * Formats the grant deadline in both the visitor's local time zone and US Eastern.
- * If the visitor is already in US Eastern, `local` returns just the Eastern text to avoid repetition.
- */
-export function formatDeadlineLocal(
-  end: Date = new Date(GRANT_DEADLINE),
-  locale: string = "en-US",
-  timeZone?: string,
-): { local: string; eastern: string } {
-  const fmt = (tz: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short",
-      timeZone: tz,
-    }).format(end);
-
-  const eastern = fmt("America/New_York");
-  const resolvedTz =
-    timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-  // If the visitor is in US Eastern, don't repeat the same string
-  if (
-    resolvedTz === "America/New_York" ||
-    resolvedTz === "US/Eastern"
-  ) {
-    return { local: eastern, eastern };
-  }
-
-  const local = fmt(resolvedTz);
-  return { local, eastern };
-}
