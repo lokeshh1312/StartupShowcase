@@ -18,13 +18,14 @@ vi.mock("next/navigation", () => ({
 describe("PromoBanner Component", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-25T12:00:00Z"));
     currentPathname = "/";
     document.body.style.overflow = "";
     vi.clearAllMocks();
   });
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
+    vi.clearAllTimers();
     vi.useRealTimers();
   });
 
@@ -158,8 +159,8 @@ describe("PromoBanner Component", () => {
   });
 
   it("is not rendered when current time is after the end date", () => {
-    // End date is 2026-11-30T23:59:59+05:30
-    vi.setSystemTime(new Date("2026-12-01T00:00:00Z"));
+    // End date is 2026-12-10T23:59:59-05:00 (2026-12-11T04:59:59Z)
+    vi.setSystemTime(new Date("2026-12-11T05:00:00Z"));
 
     render(<PromoBanner />);
 
@@ -168,6 +169,62 @@ describe("PromoBanner Component", () => {
     });
 
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("renders closed deadline state between 30 Nov and 10 Dec 2026", () => {
+    vi.setSystemTime(new Date("2026-12-05T12:00:00Z"));
+
+    render(<PromoBanner />);
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeDefined();
+    expect(screen.getByText("Deadline ended: 30 November 2026")).toBeDefined();
+    expect(
+      screen.getByText(
+        "Grant submissions are closed. Results will be announced on 10 Dec 2026."
+      )
+    ).toBeDefined();
+  });
+
+  it("switches DeadlineChips to closed text on 1s tick without reopening popup", () => {
+    const deadlineMs = new Date(promoConfig.GRANT_DEADLINE).getTime();
+    vi.setSystemTime(new Date(deadlineMs - 2000));
+
+    render(<PromoBanner />);
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
+
+    expect(screen.getByText("Deadline: 30 November 2026")).toBeDefined();
+
+    // Advance 1s past the deadline
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.getByText("Deadline ended: 30 November 2026")).toBeDefined();
+  });
+
+  it("renders both chips in the same single-row container", () => {
+    render(<PromoBanner />);
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
+
+    const chipsContainer = screen.getByTestId("deadline-chips");
+    expect(chipsContainer.className).toContain("min-[340px]:flex-row");
+    expect(chipsContainer.className).not.toContain("sm:flex-row");
+    expect(chipsContainer.textContent).toContain("Deadline: 30 November 2026");
+    expect(chipsContainer.textContent).toContain("Results: 10 Dec 2026");
+    expect(chipsContainer.textContent).toContain(
+      "Result Announcement: 10 Dec 2026"
+    );
   });
 
   it("is not rendered on /admin routes", () => {
@@ -237,7 +294,7 @@ describe("PromoBanner Component", () => {
     expect(amounts).toHaveLength(5);
 
     // Two chips
-    expect(screen.getByText("Deadline: 30 Nov 2026")).toBeDefined();
+    expect(screen.getByText("Deadline: 30 November 2026")).toBeDefined();
     expect(
       screen.getByText("Result Announcement: 10 Dec 2026")
     ).toBeDefined();
