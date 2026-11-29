@@ -21,7 +21,7 @@
  * - COUNTER_LABEL: Text displayed beside the counter digits.
  */
 
-export const COUNTER_UTC_OFFSET_MINUTES = 330; // Indian Standard Time (UTC+05:30)
+export const COUNTER_UTC_OFFSET_MINUTES = -300; // US Eastern Standard Time (UTC-05:00)
 export const DAILY_START_VALUE = 0;
 export const DAILY_TARGET_MIN = 50000;
 export const DAILY_TARGET_MAX = 65000;
