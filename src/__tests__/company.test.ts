@@ -35,5 +35,22 @@ describe("Company Details and Pricing Consistency", () => {
     expect(PLANS.investor_connect.priceCents).toBe(19900);
     expect(PLANS.investor_ready.priceCents).toBe(99900);
   });
+
+  it("investor_connect features match the current plan text", () => {
+    expect(PLANS.investor_connect.features).toEqual([
+      "Everything in Startup Listing",
+      "Investor networking support",
+      "3 guaranteed investor meetings",
+    ]);
+  });
+
+  it("investor_ready features match the current plan text", () => {
+    expect(PLANS.investor_ready.features).toEqual([
+      "Everything in Startup Listing",
+      "Pitch deck, Market Research, Financial Model & 3 mock pitch sessions",
+      "5 guaranteed investor meetings",
+      "Investor readiness support for 6 months",
+    ]);
+  });
 });
 
