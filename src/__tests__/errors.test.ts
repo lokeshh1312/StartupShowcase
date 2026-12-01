@@ -94,6 +94,22 @@ describe("formatActionError Helper", () => {
     }
   });
 
+  it("passes through password reset and password policy error substrings unchanged", () => {
+    const messages = [
+      "Auth session missing!",
+      "New password should be different from the old password.",
+      "Password is known to be weak and easy to guess.",
+      "Password should contain at least one uppercase letter.",
+      "Password is too weak.",
+      "Your reset link has expired or was opened in a different browser. Please request a new link.",
+    ];
+
+    for (const msg of messages) {
+      expect(formatActionError(new Error(msg))).toBe(msg);
+      expect(formatActionError(msg)).toBe(msg);
+    }
+  });
+
   it("masks unexpected database or system errors and logs to console.error", () => {
     const consoleErrorSpy = vi
       .spyOn(console, "error")

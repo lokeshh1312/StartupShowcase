@@ -29,6 +29,7 @@ import {
   getAdminInvestorRegions,
 } from "@/server/investor-network";
 import { formatActionError } from "@/server/errors";
+import { captureException } from "@/lib/error-tracking";
 import {
   checkRateLimit,
   getRequestIp,
@@ -1013,9 +1014,35 @@ export async function forgotPasswordAction(formData: FormData) {
     const supabase = await createClient();
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
-    await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${siteUrl}/reset-password`,
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${siteUrl}/auth/callback?redirect=${encodeURIComponent("/reset-password")}`,
     });
+
+    if (error) {
+      const lowerMsg = (error.message || "").toLowerCase();
+      const errorCode =
+        "code" in error && typeof (error as { code?: unknown }).code === "string"
+          ? (error as { code: string }).code.toLowerCase()
+          : "";
+      const errorStatus =
+        "status" in error && typeof (error as { status?: unknown }).status === "number"
+          ? (error as { status: number }).status
+          : undefined;
+
+      if (
+        errorStatus === 429 ||
+        errorCode === "over_email_send_rate_limit" ||
+        lowerMsg.includes("over_email_send_rate_limit") ||
+        lowerMsg.includes("rate limit")
+      ) {
+        return { error: RATE_LIMIT_MESSAGE };
+      }
+
+      captureException(error, {
+        actionName: "forgotPasswordAction",
+        extra: { emailHash },
+      });
+    }
 
     return {
       success: true,
@@ -1050,6 +1077,12 @@ export async function resetPasswordAction(formData: FormData) {
     });
 
     if (error) {
+      if ((error.message || "").toLowerCase().includes("auth session missing")) {
+        return {
+          error:
+            "Your reset link has expired or was opened in a different browser. Please request a new link.",
+        };
+      }
       return { error: formatActionError(error) };
     }
 

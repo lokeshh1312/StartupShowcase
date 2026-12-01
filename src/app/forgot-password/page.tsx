@@ -123,6 +123,10 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
+        <p className="text-center text-[11px] text-slate-500 dark:text-slate-400">
+          Open the reset link in the same browser where you requested it.
+        </p>
+
         <div className="pt-4 border-t border-slate-100 dark:border-white/5 text-center">
           <Link
             href="/login"
