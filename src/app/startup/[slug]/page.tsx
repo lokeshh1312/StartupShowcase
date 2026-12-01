@@ -43,7 +43,10 @@ export async function generateMetadata({
   params,
 }: StartupPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const result = await getStartupBySlug(slug);
+  const authData = await getCurrentUserProfile();
+  const user = authData?.user;
+  const isAdmin = authData?.profile?.role === "admin";
+  const result = await getStartupBySlug(slug, user?.id, undefined, { isAdmin });
   if (!result) {
     return {
       title: "Startup Not Found | Startup Showcase",
@@ -82,7 +85,7 @@ export default async function StartupDetailPage({ params }: StartupPageProps) {
   const user = authData?.user;
   const isAdmin = authData?.profile?.role === "admin";
 
-  const data = await getStartupBySlug(slug, user?.id);
+  const data = await getStartupBySlug(slug, user?.id, undefined, { isAdmin });
 
   if (!data) {
     notFound();

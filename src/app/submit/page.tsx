@@ -38,7 +38,9 @@ export default async function SubmitPage({ searchParams }: SubmitPageProps) {
   let editingStartup = undefined;
 
   if (editSlug) {
-    const data = await getStartupBySlug(editSlug, user.id);
+    const data = await getStartupBySlug(editSlug, user.id, undefined, {
+      isAdmin: profile.role === "admin",
+    });
     if (data?.startup && (data.startup.ownerId === user.id || profile.role === "admin")) {
       editingStartup = data.startup;
     }

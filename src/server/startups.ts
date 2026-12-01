@@ -311,7 +311,8 @@ export async function listStartups(
 export async function getStartupBySlug(
   slugOrId: string,
   currentUserId?: string,
-  viewerHash?: string
+  viewerHash?: string,
+  options?: { isAdmin?: boolean }
 ): Promise<{
   startup: FormattedStartup;
   comments: Array<{
@@ -336,6 +337,12 @@ export async function getStartupBySlug(
 
   const startup = startupQuery[0];
   if (!startup) return null;
+
+  const isOwner = Boolean(currentUserId && startup.ownerId === currentUserId);
+  const isAdmin = Boolean(options?.isAdmin);
+  if (startup.status !== "approved" && !isOwner && !isAdmin) {
+    return null;
+  }
 
   // Deduplicated view tracking for approved, non-sample startups only
   let effectiveViewerHash = viewerHash;

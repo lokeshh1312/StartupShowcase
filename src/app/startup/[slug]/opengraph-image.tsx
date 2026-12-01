@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { notFound } from "next/navigation";
 import { getStartupBySlug } from "@/server/startups";
 
 export const size = {
@@ -14,6 +15,9 @@ interface Props {
 export default async function Image({ params }: Props) {
   const { slug } = await params;
   const result = await getStartupBySlug(slug);
+  if (!result) {
+    notFound();
+  }
 
   const name = result?.startup?.name || "Startup";
   const tagline =
