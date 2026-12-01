@@ -57,7 +57,13 @@ function isUserFacingError(message: string): boolean {
     lower.includes("email not confirmed") ||
     lower.includes("rate limit") ||
     lower.includes("unreachable") ||
-    lower.includes("payment gateway")
+    lower.includes("payment gateway") ||
+    lower.includes("auth session missing") ||
+    lower.includes("new password should be different") ||
+    lower.includes("password is known to be weak") ||
+    lower.includes("password should contain") ||
+    lower.includes("password is too weak") ||
+    lower.includes("reset link")
   ) {
     return true;
   }
