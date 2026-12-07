@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import HomePage, { HOME_LIST_LIMIT } from "@/app/page";
 import * as startupServer from "@/server/startups";
+import * as topTenServer from "@/server/top-ten";
 import * as seoLib from "@/lib/seo";
 import type { FormattedStartup } from "@/server/startups";
 
@@ -14,6 +15,10 @@ vi.mock("@/server/startups", () => ({
   getLeaderboard: vi.fn(),
   listMonths: vi.fn(),
   listCategories: vi.fn(),
+}));
+
+vi.mock("@/server/top-ten", () => ({
+  getPublishedTopTenMonths: vi.fn(),
 }));
 
 vi.mock("@/lib/seo", async () => {
@@ -99,6 +104,8 @@ describe("HomePage - Show All Approved Startups", () => {
       { id: "edtech", name: "EdTech", count: 10 },
       { id: "fintech", name: "FinTech", count: 5 },
     ]);
+
+    vi.mocked(topTenServer.getPublishedTopTenMonths).mockResolvedValue([]);
   });
 
   it("exports HOME_LIST_LIMIT = 500", () => {
@@ -173,5 +180,75 @@ describe("HomePage - Show All Approved Startups", () => {
     expect(screen.getAllByText(/1\. Startup 1/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/11\. Startup 11/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/25\. Startup 25/).length).toBeGreaterThan(0);
+  });
+
+  it("omits Top 10 section and keeps introduction spacing unchanged when no published Top 10 exists", async () => {
+    vi.mocked(topTenServer.getPublishedTopTenMonths).mockResolvedValue([]);
+    vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: HOME_LIST_LIMIT,
+      totalPages: 0,
+      month: "2026-11-01",
+      monthLabel: "November 2026",
+    });
+
+    const ui = await HomePage({});
+    render(ui);
+
+    expect(screen.queryByRole("heading", { name: /Know your place in the Top 10/i })).toBeNull();
+    const introSection = screen.getByRole("region", { name: "Page introduction" });
+    expect(introSection.getAttribute("id")).toBe("startup-list");
+    expect(introSection.className).not.toContain("mt-10");
+  });
+
+  it("renders Top 10 section before the main h1 section when published data exists and links to #startup-list", async () => {
+    vi.mocked(topTenServer.getPublishedTopTenMonths).mockResolvedValue([
+      {
+        id: "2026-11-01",
+        label: "November 2026",
+        items: [
+          {
+            rank: 1,
+            slug: "medlinka",
+            name: "MedLinka",
+            category: "HealthTech",
+            stage: "MVP",
+            countryCode: "US",
+            description: "Connecting clinics worldwide.",
+            coverImage: "",
+            thumbnail: "",
+            logoType: "steth",
+            logoColor: "#2563EB",
+          },
+        ],
+      },
+    ]);
+    vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: HOME_LIST_LIMIT,
+      totalPages: 0,
+      month: "2026-12-01",
+      monthLabel: "December 2026",
+    });
+
+    const ui = await HomePage({});
+    render(ui);
+
+    const topTenHeading = screen.getByRole("heading", { name: /Know your place in the Top 10/i });
+    const mainHeading = screen.getByRole("heading", { name: /Showcase Your Idea\/Startup to the World/i });
+    expect(
+      topTenHeading.compareDocumentPosition(mainHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    const introSection = screen.getByRole("region", { name: "Page introduction" });
+    expect(introSection.getAttribute("id")).toBe("startup-list");
+    expect(introSection.className).toContain("mt-10");
+
+    const exploreLink = screen.getByRole("link", { name: /Explore the startups listing/i });
+    expect(exploreLink.getAttribute("href")).toBe("#startup-list");
   });
 });

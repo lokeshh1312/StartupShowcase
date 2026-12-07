@@ -9,7 +9,9 @@ import {
 } from "@/server/startups";
 import { getCurrentUserProfile } from "@/lib/supabase/server";
 import { MonthSelector } from "@/components/discovery/month-selector";
+import { TopTenLeaderboard } from "@/components/discovery/top-ten-leaderboard";
 import { LeaderboardTable } from "@/components/startup/leaderboard-table";
+import { getPublishedTopTenMonths } from "@/server/top-ten";
 import {
   createMetadata,
   buildOrganizationJsonLd,
@@ -64,8 +66,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ? await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user.id)
       : await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT);
 
-  // Fetch categories with counts
-  const categories = await listCategories();
+  // Fetch categories with counts and published Top 10 months
+  const [categories, topTenMonths] = await Promise.all([
+    listCategories(),
+    getPublishedTopTenMonths(),
+  ]);
   const topCategories = categories
     .filter((c) => c.count > 0)
     .slice(0, 8);
@@ -86,10 +91,20 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <JsonLd data={siteJsonLd} />
       <JsonLd data={leaderboardJsonLd} />
 
-      {/* Top Header Flow: Heading -> Month Tabs -> Category Chips */}
+      {/* Top Header Flow: Top 10 (if published) -> Heading -> Month Tabs -> Category Chips */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-[30px]">
+        {topTenMonths.length > 0 && (
+          <TopTenLeaderboard months={topTenMonths} />
+        )}
+
         {/* Section Header */}
-        <section aria-label="Page introduction" className="text-center">
+        <section
+          id="startup-list"
+          aria-label="Page introduction"
+          className={`text-center scroll-mt-24 ${
+            topTenMonths.length > 0 ? "mt-10 sm:mt-12" : ""
+          }`}
+        >
           <h1
             id="main-heading"
             className="text-[30px] sm:text-[36px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.15] text-center font-calibri min-w-0"

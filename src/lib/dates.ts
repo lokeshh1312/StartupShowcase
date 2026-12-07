@@ -23,6 +23,18 @@ export function toUtcDateString(dateInput: Date | string): string {
 }
 
 /**
+ * Return "YYYY-MM-01" for the UTC month immediately preceding `now`.
+ * Keep in sync with the approval-month rule in src/server/startups.ts.
+ * If the site's month boundary changes (for example to US Eastern time), change both together.
+ */
+export function getPreviousMonthStartString(now: Date = new Date()): string {
+  const prevMonthStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 0, 0, 0)
+  );
+  return toUtcDateString(prevMonthStart);
+}
+
+/**
  * Format a date in the visitor's locale
  */
 export function formatDisplayDate(

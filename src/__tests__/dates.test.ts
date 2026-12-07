@@ -6,6 +6,7 @@ import {
   formatDisplayDate,
   formatMonthYear,
   formatShortMonthYear,
+  getPreviousMonthStartString,
 } from "../lib/dates";
 
 describe("UTC Dates and Locales", () => {
@@ -38,5 +39,13 @@ describe("UTC Dates and Locales", () => {
     expect(formatShortMonthYear("2026-10-01T00:00:00Z")).toBe("Oct 26");
     expect(formatShortMonthYear("November 2026")).toBe("Nov 26");
     expect(formatShortMonthYear("October 2026")).toBe("Oct 26");
+  });
+
+  it("computes previous UTC month start string including year rollover and leap years", () => {
+    expect(getPreviousMonthStartString(new Date("2026-12-15T12:00:00Z"))).toBe("2026-11-01");
+    expect(getPreviousMonthStartString(new Date("2027-01-05T00:00:00Z"))).toBe("2026-12-01");
+    expect(getPreviousMonthStartString(new Date("2026-03-01T00:00:00Z"))).toBe("2026-02-01");
+    expect(getPreviousMonthStartString(new Date("2024-03-01T00:00:00Z"))).toBe("2024-02-01");
+    expect(getPreviousMonthStartString(new Date("2024-02-29T23:59:59Z"))).toBe("2024-01-01");
   });
 });
