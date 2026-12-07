@@ -153,6 +153,9 @@ export function AdminPanel({
   const [topTenEligible, setTopTenEligible] = useState<TopTenEligibleStartup[]>([]);
   const [topTenSlots, setTopTenSlots] = useState<string[]>(Array(10).fill(""));
   const [topTenPublishedMonths, setTopTenPublishedMonths] = useState<string[]>([]);
+  const [topTenSavedMeta, setTopTenSavedMeta] = useState<
+    Record<string, { name: string; countryCode: string }>
+  >({});
   const [topTenLoading, setTopTenLoading] = useState<boolean>(false);
   const [topTenSaving, setTopTenSaving] = useState<boolean>(false);
   const [topTenError, setTopTenError] = useState<string>("");
@@ -177,11 +180,17 @@ export function AdminPanel({
       setTopTenEligible(res.eligible);
       setTopTenPublishedMonths(res.publishedMonths);
       const nextSlots = Array(10).fill("");
+      const nextMeta: Record<string, { name: string; countryCode: string }> = {};
       for (const entry of res.current) {
         if (entry.rank >= 1 && entry.rank <= 10) {
           nextSlots[entry.rank - 1] = entry.startupId;
+          nextMeta[entry.startupId] = {
+            name: entry.name,
+            countryCode: entry.countryCode,
+          };
         }
       }
+      setTopTenSavedMeta(nextMeta);
       setTopTenSlots(nextSlots);
       setTopTenLoading(false);
     }
@@ -747,6 +756,19 @@ export function AdminPanel({
                         >
                           No startup
                         </option>
+                        {currentVal &&
+                          !topTenEligible.some((s) => s.id === currentVal) && (
+                            <option
+                              value={currentVal}
+                              className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
+                            >
+                              {topTenSavedMeta[currentVal]?.name || currentVal}
+                              {topTenSavedMeta[currentVal]?.countryCode
+                                ? ` · ${getShortCountryName(topTenSavedMeta[currentVal].countryCode)}`
+                                : ""}{" "}
+                              (other month)
+                            </option>
+                          )}
                         {topTenEligible.map((s) => {
                           const isDisabled = selectedElsewhere.has(s.id);
                           return (
@@ -897,160 +919,6 @@ export function AdminPanel({
         </div>
       )}
 
-      {/* Tab: Top 10 */}
-      {activeTab === "top10" && (
-        <div className="space-y-6">
-          <div className="p-4 sm:p-6 rounded-3xl bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 space-y-5 backdrop-blur-md shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider font-mono">
-                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Monthly Top 10</span>
-                </div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Top 10 for {formatMonthLabel(topTenMonth)}
-                </h2>
-              </div>
-
-              <div className="w-full sm:w-auto sm:min-w-[240px]">
-                <label
-                  htmlFor="top-ten-month-select"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                >
-                  Select month
-                </label>
-                <select
-                  id="top-ten-month-select"
-                  value={topTenMonth}
-                  onChange={(e) => {
-                    setTopTenMonth(e.target.value);
-                    setTopTenSuccess("");
-                    setTopTenError("");
-                  }}
-                  disabled={topTenSaving}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                >
-                  {topTenMonthOptions.map((opt) => {
-                    const isPublished = topTenPublishedMonths.includes(opt.id);
-                    return (
-                      <option
-                        key={opt.id}
-                        value={opt.id}
-                        className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
-                      >
-                        {opt.label}
-                        {isPublished ? " (published)" : ""}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            </div>
-
-            <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer min-h-[44px]">
-              <input
-                type="checkbox"
-                checked={topTenIncludeAll}
-                onChange={(e) => setTopTenIncludeAll(e.target.checked)}
-                disabled={topTenSaving}
-                className="w-4 h-4 rounded border-slate-300 dark:border-white/20 text-brand-600 focus:ring-brand-500"
-              />
-              <span>Show approved startups from all months</span>
-            </label>
-
-            {topTenError && (
-              <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-xs text-rose-600 dark:text-rose-400 font-medium">
-                {topTenError}
-              </div>
-            )}
-
-            {topTenSuccess && (
-              <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
-                {topTenSuccess}
-              </div>
-            )}
-
-            {topTenLoading ? (
-              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                Loading eligible startups...
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {Array.from({ length: 10 }, (_, idx) => {
-                  const rank = idx + 1;
-                  const currentVal = topTenSlots[idx] || "";
-                  const selectedElsewhere = new Set(
-                    topTenSlots.filter((id, i) => Boolean(id) && i !== idx)
-                  );
-
-                  return (
-                    <div
-                      key={rank}
-                      className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"
-                    >
-                      <label
-                        htmlFor={`top-ten-slot-${rank}`}
-                        className="text-xs font-bold text-slate-700 dark:text-slate-300 tabular-nums sm:w-10 shrink-0"
-                      >
-                        #{rank}
-                      </label>
-                      <select
-                        id={`top-ten-slot-${rank}`}
-                        value={currentVal}
-                        onChange={(e) =>
-                          handleTopTenSlotChange(idx, e.target.value)
-                        }
-                        disabled={topTenSaving}
-                        className="w-full min-w-0 min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                      >
-                        <option
-                          value=""
-                          className="bg-white dark:bg-[#161616] text-slate-500 dark:text-slate-400"
-                        >
-                          No startup
-                        </option>
-                        {topTenEligible.map((s) => {
-                          const isDisabled = selectedElsewhere.has(s.id);
-                          return (
-                            <option
-                              key={s.id}
-                              value={s.id}
-                              disabled={isDisabled}
-                              className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
-                            >
-                              {s.name} · {getShortCountryName(s.countryCode)}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleSaveTopTen}
-                disabled={topTenSaving || topTenLoading}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white dark:text-[#0e0d0d] text-xs font-bold transition-colors shadow-xs cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                {topTenSaving ? "Saving..." : "Save Top 10"}
-              </button>
-              <button
-                type="button"
-                onClick={handleClearTopTen}
-                disabled={topTenSaving || topTenLoading}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 disabled:opacity-50 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                Clear this month
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Tab: Rejected */}
       {activeTab === "rejected" && (
         <div className="space-y-4">
@@ -1113,160 +981,6 @@ export function AdminPanel({
         </div>
       )}
 
-      {/* Tab: Top 10 */}
-      {activeTab === "top10" && (
-        <div className="space-y-6">
-          <div className="p-4 sm:p-6 rounded-3xl bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 space-y-5 backdrop-blur-md shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider font-mono">
-                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Monthly Top 10</span>
-                </div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Top 10 for {formatMonthLabel(topTenMonth)}
-                </h2>
-              </div>
-
-              <div className="w-full sm:w-auto sm:min-w-[240px]">
-                <label
-                  htmlFor="top-ten-month-select"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                >
-                  Select month
-                </label>
-                <select
-                  id="top-ten-month-select"
-                  value={topTenMonth}
-                  onChange={(e) => {
-                    setTopTenMonth(e.target.value);
-                    setTopTenSuccess("");
-                    setTopTenError("");
-                  }}
-                  disabled={topTenSaving}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                >
-                  {topTenMonthOptions.map((opt) => {
-                    const isPublished = topTenPublishedMonths.includes(opt.id);
-                    return (
-                      <option
-                        key={opt.id}
-                        value={opt.id}
-                        className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
-                      >
-                        {opt.label}
-                        {isPublished ? " (published)" : ""}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            </div>
-
-            <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer min-h-[44px]">
-              <input
-                type="checkbox"
-                checked={topTenIncludeAll}
-                onChange={(e) => setTopTenIncludeAll(e.target.checked)}
-                disabled={topTenSaving}
-                className="w-4 h-4 rounded border-slate-300 dark:border-white/20 text-brand-600 focus:ring-brand-500"
-              />
-              <span>Show approved startups from all months</span>
-            </label>
-
-            {topTenError && (
-              <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-xs text-rose-600 dark:text-rose-400 font-medium">
-                {topTenError}
-              </div>
-            )}
-
-            {topTenSuccess && (
-              <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
-                {topTenSuccess}
-              </div>
-            )}
-
-            {topTenLoading ? (
-              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                Loading eligible startups...
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {Array.from({ length: 10 }, (_, idx) => {
-                  const rank = idx + 1;
-                  const currentVal = topTenSlots[idx] || "";
-                  const selectedElsewhere = new Set(
-                    topTenSlots.filter((id, i) => Boolean(id) && i !== idx)
-                  );
-
-                  return (
-                    <div
-                      key={rank}
-                      className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"
-                    >
-                      <label
-                        htmlFor={`top-ten-slot-${rank}`}
-                        className="text-xs font-bold text-slate-700 dark:text-slate-300 tabular-nums sm:w-10 shrink-0"
-                      >
-                        #{rank}
-                      </label>
-                      <select
-                        id={`top-ten-slot-${rank}`}
-                        value={currentVal}
-                        onChange={(e) =>
-                          handleTopTenSlotChange(idx, e.target.value)
-                        }
-                        disabled={topTenSaving}
-                        className="w-full min-w-0 min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                      >
-                        <option
-                          value=""
-                          className="bg-white dark:bg-[#161616] text-slate-500 dark:text-slate-400"
-                        >
-                          No startup
-                        </option>
-                        {topTenEligible.map((s) => {
-                          const isDisabled = selectedElsewhere.has(s.id);
-                          return (
-                            <option
-                              key={s.id}
-                              value={s.id}
-                              disabled={isDisabled}
-                              className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
-                            >
-                              {s.name} · {getShortCountryName(s.countryCode)}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleSaveTopTen}
-                disabled={topTenSaving || topTenLoading}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white dark:text-[#0e0d0d] text-xs font-bold transition-colors shadow-xs cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                {topTenSaving ? "Saving..." : "Save Top 10"}
-              </button>
-              <button
-                type="button"
-                onClick={handleClearTopTen}
-                disabled={topTenSaving || topTenLoading}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 disabled:opacity-50 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                Clear this month
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Tab: Audit Log */}
       {activeTab === "audit" && (
         <div className="p-6 rounded-3xl bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 space-y-4 backdrop-blur-md shadow-xs">
@@ -1324,160 +1038,6 @@ export function AdminPanel({
               ))}
             </div>
           )}
-        </div>
-      )}
-
-      {/* Tab: Top 10 */}
-      {activeTab === "top10" && (
-        <div className="space-y-6">
-          <div className="p-4 sm:p-6 rounded-3xl bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 space-y-5 backdrop-blur-md shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider font-mono">
-                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Monthly Top 10</span>
-                </div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Top 10 for {formatMonthLabel(topTenMonth)}
-                </h2>
-              </div>
-
-              <div className="w-full sm:w-auto sm:min-w-[240px]">
-                <label
-                  htmlFor="top-ten-month-select"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                >
-                  Select month
-                </label>
-                <select
-                  id="top-ten-month-select"
-                  value={topTenMonth}
-                  onChange={(e) => {
-                    setTopTenMonth(e.target.value);
-                    setTopTenSuccess("");
-                    setTopTenError("");
-                  }}
-                  disabled={topTenSaving}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                >
-                  {topTenMonthOptions.map((opt) => {
-                    const isPublished = topTenPublishedMonths.includes(opt.id);
-                    return (
-                      <option
-                        key={opt.id}
-                        value={opt.id}
-                        className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
-                      >
-                        {opt.label}
-                        {isPublished ? " (published)" : ""}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            </div>
-
-            <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer min-h-[44px]">
-              <input
-                type="checkbox"
-                checked={topTenIncludeAll}
-                onChange={(e) => setTopTenIncludeAll(e.target.checked)}
-                disabled={topTenSaving}
-                className="w-4 h-4 rounded border-slate-300 dark:border-white/20 text-brand-600 focus:ring-brand-500"
-              />
-              <span>Show approved startups from all months</span>
-            </label>
-
-            {topTenError && (
-              <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-xs text-rose-600 dark:text-rose-400 font-medium">
-                {topTenError}
-              </div>
-            )}
-
-            {topTenSuccess && (
-              <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
-                {topTenSuccess}
-              </div>
-            )}
-
-            {topTenLoading ? (
-              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                Loading eligible startups...
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {Array.from({ length: 10 }, (_, idx) => {
-                  const rank = idx + 1;
-                  const currentVal = topTenSlots[idx] || "";
-                  const selectedElsewhere = new Set(
-                    topTenSlots.filter((id, i) => Boolean(id) && i !== idx)
-                  );
-
-                  return (
-                    <div
-                      key={rank}
-                      className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"
-                    >
-                      <label
-                        htmlFor={`top-ten-slot-${rank}`}
-                        className="text-xs font-bold text-slate-700 dark:text-slate-300 tabular-nums sm:w-10 shrink-0"
-                      >
-                        #{rank}
-                      </label>
-                      <select
-                        id={`top-ten-slot-${rank}`}
-                        value={currentVal}
-                        onChange={(e) =>
-                          handleTopTenSlotChange(idx, e.target.value)
-                        }
-                        disabled={topTenSaving}
-                        className="w-full min-w-0 min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                      >
-                        <option
-                          value=""
-                          className="bg-white dark:bg-[#161616] text-slate-500 dark:text-slate-400"
-                        >
-                          No startup
-                        </option>
-                        {topTenEligible.map((s) => {
-                          const isDisabled = selectedElsewhere.has(s.id);
-                          return (
-                            <option
-                              key={s.id}
-                              value={s.id}
-                              disabled={isDisabled}
-                              className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
-                            >
-                              {s.name} · {getShortCountryName(s.countryCode)}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleSaveTopTen}
-                disabled={topTenSaving || topTenLoading}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white dark:text-[#0e0d0d] text-xs font-bold transition-colors shadow-xs cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                {topTenSaving ? "Saving..." : "Save Top 10"}
-              </button>
-              <button
-                type="button"
-                onClick={handleClearTopTen}
-                disabled={topTenSaving || topTenLoading}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 disabled:opacity-50 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                Clear this month
-              </button>
-            </div>
-          </div>
         </div>
       )}
 
@@ -1588,160 +1148,6 @@ export function AdminPanel({
               </div>
             </div>
           )}
-        </div>
-      )}
-
-      {/* Tab: Top 10 */}
-      {activeTab === "top10" && (
-        <div className="space-y-6">
-          <div className="p-4 sm:p-6 rounded-3xl bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 space-y-5 backdrop-blur-md shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider font-mono">
-                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Monthly Top 10</span>
-                </div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Top 10 for {formatMonthLabel(topTenMonth)}
-                </h2>
-              </div>
-
-              <div className="w-full sm:w-auto sm:min-w-[240px]">
-                <label
-                  htmlFor="top-ten-month-select"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                >
-                  Select month
-                </label>
-                <select
-                  id="top-ten-month-select"
-                  value={topTenMonth}
-                  onChange={(e) => {
-                    setTopTenMonth(e.target.value);
-                    setTopTenSuccess("");
-                    setTopTenError("");
-                  }}
-                  disabled={topTenSaving}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                >
-                  {topTenMonthOptions.map((opt) => {
-                    const isPublished = topTenPublishedMonths.includes(opt.id);
-                    return (
-                      <option
-                        key={opt.id}
-                        value={opt.id}
-                        className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
-                      >
-                        {opt.label}
-                        {isPublished ? " (published)" : ""}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            </div>
-
-            <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer min-h-[44px]">
-              <input
-                type="checkbox"
-                checked={topTenIncludeAll}
-                onChange={(e) => setTopTenIncludeAll(e.target.checked)}
-                disabled={topTenSaving}
-                className="w-4 h-4 rounded border-slate-300 dark:border-white/20 text-brand-600 focus:ring-brand-500"
-              />
-              <span>Show approved startups from all months</span>
-            </label>
-
-            {topTenError && (
-              <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-xs text-rose-600 dark:text-rose-400 font-medium">
-                {topTenError}
-              </div>
-            )}
-
-            {topTenSuccess && (
-              <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
-                {topTenSuccess}
-              </div>
-            )}
-
-            {topTenLoading ? (
-              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                Loading eligible startups...
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {Array.from({ length: 10 }, (_, idx) => {
-                  const rank = idx + 1;
-                  const currentVal = topTenSlots[idx] || "";
-                  const selectedElsewhere = new Set(
-                    topTenSlots.filter((id, i) => Boolean(id) && i !== idx)
-                  );
-
-                  return (
-                    <div
-                      key={rank}
-                      className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"
-                    >
-                      <label
-                        htmlFor={`top-ten-slot-${rank}`}
-                        className="text-xs font-bold text-slate-700 dark:text-slate-300 tabular-nums sm:w-10 shrink-0"
-                      >
-                        #{rank}
-                      </label>
-                      <select
-                        id={`top-ten-slot-${rank}`}
-                        value={currentVal}
-                        onChange={(e) =>
-                          handleTopTenSlotChange(idx, e.target.value)
-                        }
-                        disabled={topTenSaving}
-                        className="w-full min-w-0 min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                      >
-                        <option
-                          value=""
-                          className="bg-white dark:bg-[#161616] text-slate-500 dark:text-slate-400"
-                        >
-                          No startup
-                        </option>
-                        {topTenEligible.map((s) => {
-                          const isDisabled = selectedElsewhere.has(s.id);
-                          return (
-                            <option
-                              key={s.id}
-                              value={s.id}
-                              disabled={isDisabled}
-                              className="bg-white dark:bg-[#161616] text-slate-900 dark:text-white"
-                            >
-                              {s.name} · {getShortCountryName(s.countryCode)}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleSaveTopTen}
-                disabled={topTenSaving || topTenLoading}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white dark:text-[#0e0d0d] text-xs font-bold transition-colors shadow-xs cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                {topTenSaving ? "Saving..." : "Save Top 10"}
-              </button>
-              <button
-                type="button"
-                onClick={handleClearTopTen}
-                disabled={topTenSaving || topTenLoading}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 disabled:opacity-50 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                Clear this month
-              </button>
-            </div>
-          </div>
         </div>
       )}
 

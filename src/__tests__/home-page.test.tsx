@@ -251,4 +251,31 @@ describe("HomePage - Show All Approved Startups", () => {
     const exploreLink = screen.getByRole("link", { name: /Explore the startups listing/i });
     expect(exploreLink.getAttribute("href")).toBe("#startup-list");
   });
+
+  it("renders h1, list, and categories normally without Top 10 section when getPublishedTopTenMonths rejects", async () => {
+    vi.mocked(topTenServer.getPublishedTopTenMonths).mockRejectedValue(
+      new Error('relation "public.monthly_top_startups" does not exist')
+    );
+    vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
+      items: [createMockStartup(0)],
+      total: 1,
+      page: 1,
+      pageSize: HOME_LIST_LIMIT,
+      totalPages: 1,
+      month: "2026-11-01",
+      monthLabel: "November 2026",
+    });
+
+    const ui = await HomePage({});
+    render(ui);
+
+    expect(
+      screen.getByRole("heading", { name: /Showcase Your Idea\/Startup to the World/i })
+    ).toBeTruthy();
+    expect(screen.getAllByText(/1\. Startup 1/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "EdTech" })).toBeTruthy();
+    expect(
+      screen.queryByRole("heading", { name: /Know your place in the Top 10/i })
+    ).toBeNull();
+  });
 });

@@ -40,9 +40,14 @@ export interface TopTenAdminEntry {
   startupId: string;
 }
 
+export interface TopTenAdminCurrentEntry extends TopTenAdminEntry {
+  name: string;
+  countryCode: string;
+}
+
 export interface TopTenAdminData {
   eligible: TopTenEligibleStartup[];
-  current: TopTenAdminEntry[];
+  current: TopTenAdminCurrentEntry[];
   publishedMonths: string[];
 }
 
@@ -190,8 +195,12 @@ export async function getTopTenAdminData(
       .select({
         rank: monthlyTopStartups.rank,
         startupId: monthlyTopStartups.startupId,
+        name: startups.name,
+        ideaTitle: startups.ideaTitle,
+        countryCode: startups.countryCode,
       })
       .from(monthlyTopStartups)
+      .innerJoin(startups, eq(monthlyTopStartups.startupId, startups.id))
       .where(eq(monthlyTopStartups.month, month))
       .orderBy(asc(monthlyTopStartups.rank)),
     db
@@ -212,6 +221,8 @@ export async function getTopTenAdminData(
     current: currentRows.map((row) => ({
       rank: Number(row.rank),
       startupId: row.startupId,
+      name: row.ideaTitle || row.name || "",
+      countryCode: (row.countryCode || "US").toUpperCase(),
     })),
     publishedMonths: publishedMonthRows.map((row) => String(row.month)),
   };

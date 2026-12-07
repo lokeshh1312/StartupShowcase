@@ -12,6 +12,7 @@ import { MonthSelector } from "@/components/discovery/month-selector";
 import { TopTenLeaderboard } from "@/components/discovery/top-ten-leaderboard";
 import { LeaderboardTable } from "@/components/startup/leaderboard-table";
 import { getPublishedTopTenMonths } from "@/server/top-ten";
+import { captureException } from "@/lib/error-tracking";
 import {
   createMetadata,
   buildOrganizationJsonLd,
@@ -66,10 +67,16 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ? await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user.id)
       : await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT);
 
-  // Fetch categories with counts and published Top 10 months
+  // Fetch categories with counts and published Top 10 months (resilient if Top 10 query fails)
   const [categories, topTenMonths] = await Promise.all([
     listCategories(),
-    getPublishedTopTenMonths(),
+    getPublishedTopTenMonths().catch((err: unknown) => {
+      captureException(err, {
+        componentName: "HomePage",
+        actionName: "getPublishedTopTenMonths",
+      });
+      return [];
+    }),
   ]);
   const topCategories = categories
     .filter((c) => c.count > 0)

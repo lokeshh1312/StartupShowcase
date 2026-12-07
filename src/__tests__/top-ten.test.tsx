@@ -277,7 +277,7 @@ describe("Admin Top 10 Server Actions", () => {
           month: "2026-11-01",
         },
       ],
-      [{ rank: 1, startupId: validUuid1 }],
+      [{ rank: 1, startupId: validUuid1, name: "Alpha", ideaTitle: "Alpha AI", countryCode: "us" }],
       [{ month: "2026-11-01" }]
     );
 
@@ -287,7 +287,9 @@ describe("Admin Top 10 Server Actions", () => {
       name: "Alpha AI",
       countryCode: "US",
     });
-    expect(data.current).toEqual([{ rank: 1, startupId: validUuid1 }]);
+    expect(data.current).toEqual([
+      { rank: 1, startupId: validUuid1, name: "Alpha AI", countryCode: "US" },
+    ]);
     expect(data.publishedMonths).toEqual(["2026-11-01"]);
   });
 
@@ -523,11 +525,11 @@ describe("AdminPanel Top 10 Tab", () => {
           month: "2026-11-01",
         },
       ],
-      [{ rank: 1, startupId: id1 }],
+      [{ rank: 1, startupId: id1, name: "Alpha", ideaTitle: "Alpha", countryCode: "US" }],
       []
     );
 
-    render(
+    const { container } = render(
       <AdminPanel
         initialPending={[]}
         initialApproved={[]}
@@ -542,6 +544,14 @@ describe("AdminPanel Top 10 Tab", () => {
     await waitFor(() => {
       expect((screen.getByLabelText("#1") as HTMLSelectElement).value).toBe(id1);
     });
+
+    // FIX 1: Ensure Top 10 tab is rendered exactly once (no duplicate IDs or buttons)
+    expect(container.querySelectorAll("#top-ten-month-select").length).toBe(1);
+    for (let rank = 1; rank <= 10; rank++) {
+      expect(container.querySelectorAll(`#top-ten-slot-${rank}`).length).toBe(1);
+    }
+    expect(screen.getAllByRole("button", { name: "Save Top 10" }).length).toBe(1);
+    expect(screen.getAllByRole("button", { name: "Clear this month" }).length).toBe(1);
 
     // Duplicate selection prevention: Alpha (id1) should be disabled in #2
     const select2 = screen.getByLabelText("#2") as HTMLSelectElement;
@@ -574,6 +584,83 @@ describe("AdminPanel Top 10 Tab", () => {
       expect.arrayContaining([
         expect.objectContaining({ rank: 1, startupId: id1 }),
         expect.objectContaining({ rank: 2, startupId: id2 }),
+      ])
+    );
+  });
+
+  it("shows a saved startup from another month with '(other month)' suffix and preserves it when saving", async () => {
+    mockGetCurrentUserProfile.mockResolvedValue({
+      user: { id: "admin-1" },
+      profile: { role: "admin" },
+    });
+
+    const eligibleId = "11111111-1111-4111-8111-111111111111";
+    const otherMonthId = "33333333-3333-4333-8333-333333333333";
+
+    mockDbSelectQueue.push(
+      [
+        {
+          id: eligibleId,
+          name: "Alpha",
+          ideaTitle: "Alpha",
+          slug: "alpha",
+          category: "AI",
+          countryCode: "US",
+          month: "2026-11-01",
+        },
+      ],
+      [
+        {
+          rank: 1,
+          startupId: otherMonthId,
+          name: "Gamma",
+          ideaTitle: "Gamma Labs",
+          countryCode: "GB",
+        },
+      ],
+      ["2026-11-01"]
+    );
+
+    render(
+      <AdminPanel
+        initialPending={[]}
+        initialApproved={[]}
+        initialRejected={[]}
+        auditLogs={[]}
+        initialInvestors={[]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Top 10" }));
+
+    await waitFor(() => {
+      expect((screen.getByLabelText("#1") as HTMLSelectElement).value).toBe(otherMonthId);
+    });
+
+    const select1 = screen.getByLabelText("#1") as HTMLSelectElement;
+    const selectedOption = select1.selectedOptions[0];
+    expect(selectedOption?.textContent).toContain("Gamma Labs");
+    expect(selectedOption?.textContent).toContain("(other month)");
+
+    // Save without changing slot #1 — payload should still include otherMonthId
+    mockDbSelectQueue.push([{ role: "admin" }]);
+    mockTxSelectQueue.push([
+      { id: otherMonthId, status: "approved", isSample: false },
+    ]);
+    mockTxDeleteWhere.mockResolvedValue(undefined);
+    mockTxInsertValues.mockResolvedValue(undefined);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save Top 10" }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/The home page shows the previous month's Top 10/i)
+      ).toBeTruthy();
+    });
+
+    expect(mockTxInsertValues).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({ rank: 1, startupId: otherMonthId }),
       ])
     );
   });
