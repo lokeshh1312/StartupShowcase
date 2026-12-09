@@ -416,21 +416,81 @@ describe("TopTenLeaderboard Component", () => {
       logoColor: "#2563EB",
     }));
 
-  it("uses two-column lg:grid-flow-col lg:grid-rows-5 when >5 items and single column when <=5 items", () => {
+  it("uses centered flex wrap 4-column desktop container and quarter-width cards without lg:grid-flow-col", () => {
     const tenMonths: TopTenMonth[] = [
       { id: "2026-11-01", label: "November 2026", items: makeItems(10) },
     ];
-    const { container, rerender } = render(<TopTenLeaderboard months={tenMonths} />);
-    const grid10 = container.querySelector("div.grid");
-    expect(grid10?.className).toContain("lg:grid-flow-col");
-    expect(grid10?.className).toContain("lg:grid-rows-5");
+    const { container } = render(<TopTenLeaderboard months={tenMonths} />);
+    const gridContainer = container.querySelector("div.grid");
+    expect(gridContainer?.className).toContain("lg:flex");
+    expect(gridContainer?.className).toContain("lg:flex-wrap");
+    expect(gridContainer?.className).toContain("lg:justify-center");
+    expect(container.querySelector("[class*='lg:grid-flow-col']")).toBeNull();
 
-    const fiveMonths: TopTenMonth[] = [
-      { id: "2026-11-01", label: "November 2026", items: makeItems(5) },
+    const cardLinks = container.querySelectorAll("a[href^='/startup/']");
+    expect(cardLinks).toHaveLength(10);
+    cardLinks.forEach((link) => {
+      expect(link.className).toContain("lg:w-[calc((100%_-_3rem)_/_4)]");
+      expect(link.className).toContain("lg:bg-transparent");
+      expect(link.className).toContain("lg:border-0");
+      expect(link.className).toContain("lg:p-0");
+      expect(link.className).toContain("bg-white");
+      expect(link.className).toContain("p-3");
+    });
+  });
+
+  it("renders separate phone, tablet (with lg:hidden), and desktop big-thumbnail layouts with flag-only meta on desktop", () => {
+    const monthsWithImage: TopTenMonth[] = [
+      {
+        id: "2026-11-01",
+        label: "November 2026",
+        items: [
+          {
+            rank: 1,
+            slug: "desert-ai",
+            name: "Desert AI",
+            category: "Artificial Intelligence",
+            stage: "Live",
+            countryCode: "AE",
+            description: "Building AI infrastructure in the Gulf.",
+            coverImage: "/startups/desert-cover.png",
+            thumbnail: "",
+            logoType: "cpu",
+            logoColor: "#2563EB",
+          },
+        ],
+      },
     ];
-    rerender(<TopTenLeaderboard months={fiveMonths} />);
-    const grid5 = container.querySelector("div.grid");
-    expect(grid5?.className).not.toContain("lg:grid-flow-col");
+
+    const { container } = render(<TopTenLeaderboard months={monthsWithImage} />);
+    const cardLink = screen.getByRole("link", { name: "Rank 1: Desert AI" });
+
+    const phoneWrapper = cardLink.querySelector("div.sm\\:hidden");
+    const tabletWrapper = cardLink.querySelector("div.hidden.sm\\:flex.lg\\:hidden");
+    const desktopWrapper = cardLink.querySelector("div.hidden.lg\\:block");
+
+    expect(phoneWrapper).toBeTruthy();
+    expect(tabletWrapper).toBeTruthy();
+    expect(desktopWrapper).toBeTruthy();
+
+    // Phone and tablet wrappers retain short country name ("UAE")
+    expect(phoneWrapper?.textContent).toContain("UAE");
+    expect(tabletWrapper?.textContent).toContain("UAE");
+
+    // Desktop wrapper contains rank badge "01" (aria-hidden), 2 FittedImage <img> layers, logo, name, description, category, stage, flag, and NO "UAE" text
+    const rankBadge = desktopWrapper?.querySelector("span[aria-hidden='true']");
+    expect(rankBadge?.textContent).toBe("01");
+    expect(desktopWrapper?.querySelectorAll("img")).toHaveLength(2);
+    expect(desktopWrapper?.textContent).toContain("Desert AI");
+    expect(desktopWrapper?.textContent).toContain("Building AI infrastructure in the Gulf.");
+    expect(desktopWrapper?.textContent).toContain("Artificial Intelligence");
+    expect(desktopWrapper?.textContent).toContain("Live");
+    expect(desktopWrapper?.textContent).not.toContain("UAE");
+
+    const flagWrapper = desktopWrapper?.querySelector("span[role='img']");
+    expect(flagWrapper?.getAttribute("aria-label")).toBe("United Arab Emirates");
+    expect(flagWrapper?.getAttribute("title")).toBe("United Arab Emirates");
+    expect(container.querySelector("[class*='lg:grid-flow-col']")).toBeNull();
   });
 
   it("renders static pill for 1 month, dropdown for >1 months, swaps cards on select, links to /startup/<slug>, no like button, renders flag & short country", () => {
