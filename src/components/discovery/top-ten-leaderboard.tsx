@@ -115,9 +115,8 @@ export function TopTenLeaderboard({ months }: TopTenLeaderboardProps) {
                 />
                 <span>{activeMonth.label}</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
-                    dropdownOpen ? "rotate-180" : ""
-                  }`}
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${dropdownOpen ? "rotate-180" : ""
+                    }`}
                   aria-hidden="true"
                 />
               </button>
@@ -141,11 +140,10 @@ export function TopTenLeaderboard({ months }: TopTenLeaderboardProps) {
                             setDropdownOpen(false);
                             triggerRef.current?.focus();
                           }}
-                          className={`w-full text-left px-4 py-2 text-xs font-medium transition-colors cursor-pointer focus:outline-none focus-visible:bg-slate-100 dark:focus-visible:bg-white/10 ${
-                            isSelected
+                          className={`w-full text-left px-4 py-2 text-xs font-medium transition-colors cursor-pointer focus:outline-none focus-visible:bg-slate-100 dark:focus-visible:bg-white/10 ${isSelected
                               ? "text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-950/30 font-semibold"
                               : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"
-                          }`}
+                            }`}
                         >
                           {m.label}
                         </button>
@@ -333,12 +331,9 @@ export function TopTenLeaderboard({ months }: TopTenLeaderboardProps) {
                       <ImageIcon className="w-6 h-6 opacity-90" />
                     </div>
                   )}
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-2.5 left-2.5 rounded-full bg-black/65 text-white text-xs font-bold px-2.5 py-1 tabular-nums backdrop-blur-sm"
-                  >
-                    {rankPadded}
-                  </span>
+
+                  {rankPadded}
+
                 </div>
 
                 <div className="flex items-start gap-3 mt-3 min-w-0">

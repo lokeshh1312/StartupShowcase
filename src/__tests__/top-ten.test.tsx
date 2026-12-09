@@ -477,9 +477,8 @@ describe("TopTenLeaderboard Component", () => {
     expect(phoneWrapper?.textContent).toContain("UAE");
     expect(tabletWrapper?.textContent).toContain("UAE");
 
-    // Desktop wrapper contains rank badge "01" (aria-hidden), 2 FittedImage <img> layers, logo, name, description, category, stage, flag, and NO "UAE" text
-    const rankBadge = desktopWrapper?.querySelector("span[aria-hidden='true']");
-    expect(rankBadge?.textContent).toBe("01");
+    // Desktop wrapper has NO rank badge on the thumbnail; it contains 2 FittedImage <img> layers, logo, name, description, category, stage, flag, and NO "UAE" text
+    expect(desktopWrapper?.textContent).not.toContain("01");
     expect(desktopWrapper?.querySelectorAll("img")).toHaveLength(2);
     expect(desktopWrapper?.textContent).toContain("Desert AI");
     expect(desktopWrapper?.textContent).toContain("Building AI infrastructure in the Gulf.");
