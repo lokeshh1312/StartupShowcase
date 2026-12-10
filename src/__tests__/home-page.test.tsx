@@ -19,6 +19,7 @@ vi.mock("@/server/startups", () => ({
 
 vi.mock("@/server/top-ten", () => ({
   getTopTenForMonth: vi.fn(),
+  isMonthTopTenComplete: vi.fn(),
 }));
 
 vi.mock("@/lib/seo", async () => {
@@ -106,6 +107,7 @@ describe("HomePage - Show All Approved Startups", () => {
     ]);
 
     vi.mocked(topTenServer.getTopTenForMonth).mockResolvedValue([]);
+    vi.mocked(topTenServer.isMonthTopTenComplete).mockResolvedValue(true);
   });
 
   it("exports HOME_LIST_LIMIT = 500", () => {
@@ -184,6 +186,7 @@ describe("HomePage - Show All Approved Startups", () => {
 
   it("renders 10 placeholder cards without 'Know your place in the Top 10' heading when nothing is saved", async () => {
     vi.mocked(topTenServer.getTopTenForMonth).mockResolvedValue([]);
+    vi.mocked(topTenServer.isMonthTopTenComplete).mockResolvedValue(true);
     vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
       items: [],
       total: 0,

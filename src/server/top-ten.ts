@@ -132,6 +132,48 @@ export async function getTopTenForMonth(month: string): Promise<TopTenItem[]> {
 }
 
 /**
+ * Returns true only when `month` ("YYYY-MM-01") has a complete set of 10 valid,
+ * distinct, approved, non-sample startups in monthly_top_startups (ranks 1..10).
+ */
+export async function isMonthTopTenComplete(month: string): Promise<boolean> {
+  const rows = await db
+    .select({
+      rank: monthlyTopStartups.rank,
+      startupId: monthlyTopStartups.startupId,
+    })
+    .from(monthlyTopStartups)
+    .innerJoin(startups, eq(monthlyTopStartups.startupId, startups.id))
+    .where(
+      and(
+        eq(monthlyTopStartups.month, month),
+        eq(startups.status, "approved"),
+        eq(startups.isSample, false)
+      )
+    );
+
+  const validRanks = new Set<number>();
+  const validStartupIds = new Set<string>();
+
+  for (const row of rows) {
+    const rank = Number(row.rank);
+    if (
+      !Number.isInteger(rank) ||
+      rank < 1 ||
+      rank > 10 ||
+      !row.startupId ||
+      validRanks.has(rank) ||
+      validStartupIds.has(row.startupId)
+    ) {
+      continue;
+    }
+    validRanks.add(rank);
+    validStartupIds.add(row.startupId);
+  }
+
+  return validRanks.size === 10 && validStartupIds.size === 10;
+}
+
+/**
  * Admin read helper: fetch eligible approved non-sample startups and current Top 10 entries for a month.
  */
 export async function getTopTenAdminData(
