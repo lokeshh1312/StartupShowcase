@@ -141,8 +141,8 @@ export function TopTenLeaderboard({ months }: TopTenLeaderboardProps) {
                             triggerRef.current?.focus();
                           }}
                           className={`w-full text-left px-4 py-2 text-xs font-medium transition-colors cursor-pointer focus:outline-none focus-visible:bg-slate-100 dark:focus-visible:bg-white/10 ${isSelected
-                              ? "text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-950/30 font-semibold"
-                              : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"
+                            ? "text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-950/30 font-semibold"
+                            : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"
                             }`}
                         >
                           {m.label}
@@ -331,8 +331,6 @@ export function TopTenLeaderboard({ months }: TopTenLeaderboardProps) {
                       <ImageIcon className="w-6 h-6 opacity-90" />
                     </div>
                   )}
-
-                  {rankPadded}
 
                 </div>
 
