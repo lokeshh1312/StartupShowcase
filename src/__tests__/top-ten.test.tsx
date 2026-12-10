@@ -218,7 +218,7 @@ describe("getPublishedTopTenMonths", () => {
     expect(result[1].id).toBe("2026-10-01");
   });
 
-  it("falls back to most recent older published month when previous month is not published, and returns [] when none", async () => {
+  it("always includes the previous month first even when empty, followed by older published months", async () => {
     const now = new Date("2026-12-15T12:00:00Z");
     mockDbSelectQueue.push([
       {
@@ -228,12 +228,17 @@ describe("getPublishedTopTenMonths", () => {
       },
     ]);
 
-    const fallbackResult = await getPublishedTopTenMonths(12, now);
-    expect(fallbackResult[0]?.id).toBe("2026-10-01");
+    const resultWithOlder = await getPublishedTopTenMonths(12, now);
+    expect(resultWithOlder.map((m) => m.id)).toEqual(["2026-11-01", "2026-10-01"]);
+    expect(resultWithOlder[0].label).toBe("November 2026");
+    expect(resultWithOlder[0].items).toEqual([]);
+    expect(resultWithOlder[1].items).toHaveLength(1);
 
     mockDbSelectQueue.push([]);
     const emptyResult = await getPublishedTopTenMonths(12, now);
-    expect(emptyResult).toEqual([]);
+    expect(emptyResult).toEqual([
+      { id: "2026-11-01", label: "November 2026", items: [] },
+    ]);
   });
 });
 
@@ -539,6 +544,64 @@ describe("TopTenLeaderboard Component", () => {
       "/startup/oct-hero"
     );
     expect(screen.getAllByText("UK").length).toBeGreaterThan(0);
+  });
+
+  it("renders 10 non-clickable placeholder cards with '?' when nothing is saved", () => {
+    const emptyMonth: TopTenMonth[] = [
+      { id: "2026-11-01", label: "November 2026", items: [] },
+    ];
+    const { container } = render(<TopTenLeaderboard months={emptyMonth} />);
+
+    const placeholders = screen.getAllByRole("group", {
+      name: /Top 10 spot \d+: not announced yet/i,
+    });
+    expect(placeholders).toHaveLength(10);
+    expect(container.querySelectorAll("a[href^='/startup/']")).toHaveLength(0);
+    expect(container.querySelector("[class*='animate-pulse']")).toBeNull();
+
+    placeholders.forEach((card) => {
+      expect(card.textContent).toContain("?");
+      expect(card.textContent).not.toContain("USA");
+      expect(card.textContent).not.toContain("MVP");
+      expect(card.className).toContain("lg:bg-transparent");
+      expect(card.className).toContain("lg:dark:bg-transparent");
+    });
+  });
+
+  it("renders 3 real cards at their saved ranks in order and 7 placeholders when 3 are saved, and 0 placeholders when all 10 are saved", () => {
+    const partialItems = [
+      { ...makeItems(1)[0], rank: 1, slug: "first-one", name: "First One" },
+      { ...makeItems(1)[0], rank: 3, slug: "third-one", name: "Third One" },
+      { ...makeItems(1)[0], rank: 7, slug: "seventh-one", name: "Seventh One" },
+    ];
+    const { container, rerender } = render(
+      <TopTenLeaderboard
+        months={[{ id: "2026-11-01", label: "November 2026", items: partialItems }]}
+      />
+    );
+
+    const grid = container.querySelector("div.grid")!;
+    expect(grid.children).toHaveLength(10);
+    expect(grid.children[0].tagName).toBe("A");
+    expect(grid.children[0].getAttribute("href")).toBe("/startup/first-one");
+    expect(grid.children[1].getAttribute("aria-label")).toBe("Top 10 spot 2: not announced yet");
+    expect(grid.children[2].tagName).toBe("A");
+    expect(grid.children[2].getAttribute("href")).toBe("/startup/third-one");
+    expect(grid.children[6].tagName).toBe("A");
+    expect(grid.children[6].getAttribute("href")).toBe("/startup/seventh-one");
+    expect(
+      screen.getAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
+    ).toHaveLength(7);
+
+    rerender(
+      <TopTenLeaderboard
+        months={[{ id: "2026-11-01", label: "November 2026", items: makeItems(10) }]}
+      />
+    );
+    expect(
+      screen.queryAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
+    ).toHaveLength(0);
+    expect(container.querySelectorAll("a[href^='/startup/']")).toHaveLength(10);
   });
 });
 

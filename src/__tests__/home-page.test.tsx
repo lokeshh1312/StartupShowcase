@@ -182,8 +182,10 @@ describe("HomePage - Show All Approved Startups", () => {
     expect(screen.getAllByText(/25\. Startup 25/).length).toBeGreaterThan(0);
   });
 
-  it("omits Top 10 section and keeps introduction spacing unchanged when no published Top 10 exists", async () => {
-    vi.mocked(topTenServer.getPublishedTopTenMonths).mockResolvedValue([]);
+  it("always renders Top 10 section with 10 placeholder cards and previous-month label when nothing is saved", async () => {
+    vi.mocked(topTenServer.getPublishedTopTenMonths).mockResolvedValue([
+      { id: "2026-11-01", label: "November 2026", items: [] },
+    ]);
     vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
       items: [],
       total: 0,
@@ -197,10 +199,14 @@ describe("HomePage - Show All Approved Startups", () => {
     const ui = await HomePage({});
     render(ui);
 
-    expect(screen.queryByRole("heading", { name: /Know your place in the Top 10/i })).toBeNull();
+    expect(screen.getByRole("heading", { name: /Know your place in the Top 10/i })).toBeTruthy();
+    expect(screen.getAllByText("November 2026").length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
+    ).toHaveLength(10);
     const introSection = screen.getByRole("region", { name: "Page introduction" });
     expect(introSection.getAttribute("id")).toBe("startup-list");
-    expect(introSection.className).not.toContain("mt-10");
+    expect(introSection.className).toContain("mt-10");
   });
 
   it("renders Top 10 section before the main h1 section when published data exists and links to #startup-list", async () => {
@@ -252,7 +258,7 @@ describe("HomePage - Show All Approved Startups", () => {
     expect(exploreLink.getAttribute("href")).toBe("#startup-list");
   });
 
-  it("renders h1, list, and categories normally without Top 10 section when getPublishedTopTenMonths rejects", async () => {
+  it("renders h1, list, categories, and 10 placeholder cards when getPublishedTopTenMonths rejects", async () => {
     vi.mocked(topTenServer.getPublishedTopTenMonths).mockRejectedValue(
       new Error('relation "public.monthly_top_startups" does not exist')
     );
@@ -275,7 +281,10 @@ describe("HomePage - Show All Approved Startups", () => {
     expect(screen.getAllByText(/1\. Startup 1/).length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "EdTech" })).toBeTruthy();
     expect(
-      screen.queryByRole("heading", { name: /Know your place in the Top 10/i })
-    ).toBeNull();
+      screen.getByRole("heading", { name: /Know your place in the Top 10/i })
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
+    ).toHaveLength(10);
   });
 });

@@ -13,6 +13,8 @@ import { TopTenLeaderboard } from "@/components/discovery/top-ten-leaderboard";
 import { LeaderboardTable } from "@/components/startup/leaderboard-table";
 import { getPublishedTopTenMonths } from "@/server/top-ten";
 import { captureException } from "@/lib/error-tracking";
+import { getPreviousMonthStartString } from "@/lib/dates";
+import { formatMonthLabel } from "@/lib/validation";
 import {
   createMetadata,
   buildOrganizationJsonLd,
@@ -75,7 +77,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         componentName: "HomePage",
         actionName: "getPublishedTopTenMonths",
       });
-      return [];
+      const prevMonthId = getPreviousMonthStartString();
+      return [{ id: prevMonthId, label: formatMonthLabel(prevMonthId), items: [] }];
     }),
   ]);
   const topCategories = categories
@@ -98,19 +101,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <JsonLd data={siteJsonLd} />
       <JsonLd data={leaderboardJsonLd} />
 
-      {/* Top Header Flow: Top 10 (if published) -> Heading -> Month Tabs -> Category Chips */}
+      {/* Top Header Flow: Top 10 -> Heading -> Month Tabs -> Category Chips */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-[30px]">
-        {topTenMonths.length > 0 && (
-          <TopTenLeaderboard months={topTenMonths} />
-        )}
+        <TopTenLeaderboard months={topTenMonths} />
 
         {/* Section Header */}
         <section
           id="startup-list"
           aria-label="Page introduction"
-          className={`text-center scroll-mt-24 ${
-            topTenMonths.length > 0 ? "mt-10 sm:mt-12" : ""
-          }`}
+          className="text-center scroll-mt-24 mt-10 sm:mt-12"
         >
           <h1
             id="main-heading"

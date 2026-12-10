@@ -118,6 +118,7 @@ export async function getPublishedTopTenMonths(
     .orderBy(desc(monthlyTopStartups.month), asc(monthlyTopStartups.rank));
 
   const monthsMap = new Map<string, TopTenItem[]>();
+  monthsMap.set(maxMonth, []);
 
   for (const row of rows) {
     const monthId = String(row.topMonth);
