@@ -34,6 +34,19 @@ export function getPreviousMonthStartString(now: Date = new Date()): string {
   return toUtcDateString(prevMonthStart);
 }
 
+const EASTERN_FIXED_OFFSET_MS = -300 * 60_000; // US Eastern Standard Time (UTC-05:00)
+
+/**
+ * Return "YYYY-MM-01" for the current calendar month in fixed US Eastern Time (UTC-05:00).
+ * Matches the fixed UTC-05:00 convention used in src/lib/home-counter.ts and src/lib/promo-banner.ts.
+ */
+export function getEasternMonthStartString(now: Date = new Date()): string {
+  const shifted = new Date(now.getTime() + EASTERN_FIXED_OFFSET_MS);
+  const year = shifted.getUTCFullYear();
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  return `${year}-${month}-01`;
+}
+
 /**
  * Format a date in the visitor's locale
  */

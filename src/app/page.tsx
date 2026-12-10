@@ -10,8 +10,10 @@ import {
 import { getCurrentUserProfile } from "@/lib/supabase/server";
 import { MonthSelector } from "@/components/discovery/month-selector";
 import { TopTenLeaderboard } from "@/components/discovery/top-ten-leaderboard";
+import { TopTenSubmissionPopup } from "@/components/discovery/top-ten-submission-popup";
 import { LeaderboardTable } from "@/components/startup/leaderboard-table";
-import { getTopTenForMonth } from "@/server/top-ten";
+import { getTopTenForMonth, isMonthTopTenComplete } from "@/server/top-ten";
+import { getEasternMonthStartString } from "@/lib/dates";
 import { captureException } from "@/lib/error-tracking";
 import {
   createMetadata,
@@ -67,8 +69,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ? await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user.id)
       : await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT);
 
-  // Fetch categories with counts and Top 10 items for the selected month (resilient if Top 10 query fails)
-  const [categories, topTenItems] = await Promise.all([
+  const currentEasternMonth = getEasternMonthStartString();
+
+  // Fetch categories with counts, Top 10 items for the selected month, and current-month Top 10 completeness
+  const [categories, topTenItems, isCurrentMonthTopTenComplete] = await Promise.all([
     listCategories(),
     getTopTenForMonth(activeMonth).catch((err: unknown) => {
       captureException(err, {
@@ -77,7 +81,16 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       });
       return [];
     }),
+    isMonthTopTenComplete(currentEasternMonth).catch((err: unknown) => {
+      captureException(err, {
+        componentName: "HomePage",
+        actionName: "isMonthTopTenComplete",
+      });
+      // Fail closed: do not show the popup if Top 10 data cannot be read
+      return true;
+    }),
   ]);
+  const topTenPopupEligible = !isCurrentMonthTopTenComplete;
   const topCategories = categories
     .filter((c) => c.count > 0)
     .slice(0, 8);
@@ -180,6 +193,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {/* Floating live counter badge */}
       <HomeCounterBadge />
+
+      {/* Current-month Top 10 submission popup */}
+      <TopTenSubmissionPopup
+        eligible={topTenPopupEligible}
+        month={currentEasternMonth}
+      />
     </div>
   );
 }

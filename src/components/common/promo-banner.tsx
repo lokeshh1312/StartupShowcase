@@ -47,14 +47,41 @@ export function PromoBanner() {
     }
   }, []);
 
+  // Broadcast visibility state so other popups never overlap PromoBanner
+  useEffect(() => {
+    if (!mounted) return;
+    if (isOpen) {
+      document.body.dataset.promoBannerOpen = "true";
+    } else {
+      delete document.body.dataset.promoBannerOpen;
+    }
+    window.dispatchEvent(
+      new CustomEvent("promo-banner-visibility", {
+        detail: { open: isOpen },
+      })
+    );
+    return () => {
+      delete document.body.dataset.promoBannerOpen;
+    };
+  }, [mounted, isOpen]);
+
   // Timer to open ~1.2s after mount
   useEffect(() => {
     if (!mounted || isAdmin || hasDismissedRef.current || !isPromoBannerActive()) {
       return;
     }
 
-    const timer = setTimeout(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const tryOpen = () => {
       if (!hasDismissedRef.current && isPromoBannerActive() && !isAdmin) {
+        if (
+          document.body.dataset.topTenPopupOpen === "true" ||
+          document.querySelector('[data-testid="top-ten-submission-popup-backdrop"]') !== null
+        ) {
+          return;
+        }
+
         // Session-based show rules:
         // - First load in this tab session (flag not set) → always show, set flag
         // - Subsequent loads with flag set → show only on home page "/"
@@ -82,9 +109,24 @@ export function PromoBanner() {
         previousActiveElementRef.current = document.activeElement as HTMLElement | null;
         setIsOpen(true);
       }
-    }, 1200);
+    };
 
-    return () => clearTimeout(timer);
+    timer = setTimeout(tryOpen, 1200);
+
+    const handleTopTenVisibility = (event: Event) => {
+      const detail = (event as CustomEvent<{ open?: boolean }>).detail;
+      if (detail && detail.open === false) {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(tryOpen, 300);
+      }
+    };
+
+    window.addEventListener("top-ten-popup-visibility", handleTopTenVisibility);
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener("top-ten-popup-visibility", handleTopTenVisibility);
+    };
   }, [mounted, isAdmin, pathname]);
 
   // Lock page scroll while open and restore on close
