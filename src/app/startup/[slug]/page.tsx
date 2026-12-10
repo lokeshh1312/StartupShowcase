@@ -89,13 +89,10 @@ export default async function StartupDetailPage({ params }: StartupPageProps) {
   }
 
   const { startup, comments } = data;
-  const adminVoteStats = isAdmin ? await getAdminStartupVoteStats(startup.id) : null;
-
-  // Fetch 3 related startups from same category
-  const relatedResult = await listStartups(
-    { category: startup.category, pageSize: 4 },
-    user?.id
-  );
+  const [adminVoteStats, relatedResult] = await Promise.all([
+    isAdmin ? getAdminStartupVoteStats(startup.id) : Promise.resolve(null),
+    listStartups({ category: startup.category, pageSize: 4 }, user?.id),
+  ]);
   const relatedStartups = relatedResult.items.filter((s) => s.id !== startup.id).slice(0, 3);
 
   const locationText = formatLocation({

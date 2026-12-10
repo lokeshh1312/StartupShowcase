@@ -56,39 +56,65 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     redirect(resolvedParams.month ? `/?month=${resolvedParams.month}` : "/");
   }
 
-  const authData = await getCurrentUserProfile();
-  const user = authData?.user;
-  const isAdmin = authData?.profile?.role === "admin";
-  const months = await listMonths();
-  const activeMonth = resolvedParams.month || months[0]?.id || "2026-10-01";
-
-  // Fetch leaderboard for active month
-  const leaderboardData = isAdmin
-    ? await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user?.id, { includePinned: true })
-    : user?.id
-      ? await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user.id)
-      : await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT);
-
+  const requestedMonth = resolvedParams.month;
   const currentEasternMonth = getEasternMonthStartString();
 
-  // Fetch categories with counts, Top 10 items for the selected month, and current-month Top 10 completeness
-  const [categories, topTenItems, isCurrentMonthTopTenComplete] = await Promise.all([
-    listCategories(),
-    getTopTenForMonth(activeMonth).catch((err: unknown) => {
-      captureException(err, {
-        componentName: "HomePage",
-        actionName: "getTopTenForMonth",
-      });
-      return [];
-    }),
-    isMonthTopTenComplete(currentEasternMonth).catch((err: unknown) => {
+  // Parallelize independent lookups (and when ?month= is provided, Top 10 for that month too)
+  const authPromise = getCurrentUserProfile();
+  const monthsPromise = listMonths();
+  const categoriesPromise = listCategories();
+  const topTenPromise = requestedMonth
+    ? getTopTenForMonth(requestedMonth).catch((err: unknown) => {
+        captureException(err, {
+          componentName: "HomePage",
+          actionName: "getTopTenForMonth",
+        });
+        return [];
+      })
+    : null;
+  const isCompletePromise = isMonthTopTenComplete(currentEasternMonth).catch(
+    (err: unknown) => {
       captureException(err, {
         componentName: "HomePage",
         actionName: "isMonthTopTenComplete",
       });
       // Fail closed: do not show the popup if Top 10 data cannot be read
       return true;
-    }),
+    }
+  );
+
+  // When ?month= is known, only await auth (already cached from RootLayout) before starting leaderboard
+  const authData = await authPromise;
+  const user = authData?.user;
+  const isAdmin = authData?.profile?.role === "admin";
+  const months = requestedMonth ? null : await monthsPromise;
+  const activeMonth = requestedMonth || months?.[0]?.id || "2026-10-01";
+
+  const [
+    resolvedMonths,
+    leaderboardData,
+    categories,
+    topTenItems,
+    isCurrentMonthTopTenComplete,
+  ] = await Promise.all([
+    months ? Promise.resolve(months) : monthsPromise,
+    isAdmin
+      ? getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user?.id, {
+          includePinned: true,
+        })
+      : user?.id
+        ? getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user.id)
+        : getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT),
+    categoriesPromise,
+    topTenPromise ??
+      getTopTenForMonth(activeMonth).catch((err: unknown) => {
+        captureException(err, {
+          componentName: "HomePage",
+          actionName: "getTopTenForMonth",
+        });
+        return [];
+      }),
+    isCompletePromise,
   ]);
   const topTenPopupEligible = !isCurrentMonthTopTenComplete;
   const topCategories = categories
@@ -126,7 +152,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         {/* Month Selector Carousel / Tabs */}
         <section aria-label="Month selection" className="mt-[14px]">
-          <MonthSelector months={months} activeMonth={activeMonth} />
+          <MonthSelector months={resolvedMonths} activeMonth={activeMonth} />
         </section>
 
         {/* Top 10 Leaderboard for selected month */}

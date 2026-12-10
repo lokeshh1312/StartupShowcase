@@ -474,15 +474,27 @@ export async function getLeaderboard(
   const monthLabel = formatMonthLabel(monthDate);
   const offset = (page - 1) * pageSize;
 
-  const countResult = await db
-    .select({ total: sql<number>`count(*)::int` })
-    .from(startups)
-    .where(
-      and(
-        eq(startups.status, "approved"),
-        eq(startups.month, monthDate)
-      )
-    );
+  const [countResult, rows] = await Promise.all([
+    db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(startups)
+      .where(
+        and(
+          eq(startups.status, "approved"),
+          eq(startups.month, monthDate)
+        )
+      ),
+    db.execute<
+      Startup & {
+        rank: string | number;
+        votes_count: string | number;
+      }
+    >(sql`
+      SELECT *
+      FROM public.monthly_leaderboard(${monthDate}::date)
+      LIMIT ${pageSize} OFFSET ${offset}
+    `),
+  ]);
   const total = countResult[0]?.total ?? 0;
 
   if (total === 0) {
@@ -496,17 +508,6 @@ export async function getLeaderboard(
       monthLabel,
     };
   }
-
-  const rows = await db.execute<
-    Startup & {
-      rank: string | number;
-      votes_count: string | number;
-    }
-  >(sql`
-    SELECT *
-    FROM public.monthly_leaderboard(${monthDate}::date)
-    LIMIT ${pageSize} OFFSET ${offset}
-  `);
 
   const includePinned = options?.includePinned === true;
   const items = rows.map((r) => {

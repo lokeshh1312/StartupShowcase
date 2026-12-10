@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -25,10 +25,18 @@ export function MonthSelector({
 }: MonthSelectorProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [pendingMonthId, setPendingMonthId] = useState<string | null>(null);
+
+  const currentMonthId = activeMonth || months[0]?.id;
+
+  useEffect(() => {
+    setPendingMonthId(null);
+  }, [currentMonthId]);
 
   if (months.length === 0) return null;
 
-  const currentMonthId = activeMonth || months[0]?.id;
+  const isSwitching = pendingMonthId !== null && pendingMonthId !== currentMonthId;
+  const displayedMonthId = isSwitching ? pendingMonthId : currentMonthId;
   const currentIndex = months.findIndex((m) => m.id === currentMonthId);
 
   const buildUrl = (monthId: string) => {
@@ -48,12 +56,13 @@ export function MonthSelector({
   const nextUrl = hasNext ? buildUrl(months[currentIndex + 1].id) : null;
 
   return (
-    <div className="w-full">
+    <div className="w-full" aria-busy={isSwitching || undefined}>
       <div className="flex items-center gap-2.5 sm:gap-3">
         {/* Previous Month Arrow Button */}
         {prevUrl ? (
           <Link
             href={prevUrl}
+            onClick={() => setPendingMonthId(months[currentIndex - 1].id)}
             className="w-12 h-12 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 transition-colors shadow-2xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             aria-label="Previous month"
           >
@@ -73,7 +82,8 @@ export function MonthSelector({
         {/* Month Tabs List */}
         <div className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar py-0 flex-1">
           {months.map((m) => {
-            const isActive = m.id === currentMonthId;
+            const isActive = m.id === displayedMonthId;
+            const isPendingPill = isSwitching && m.id === pendingMonthId;
             const href = buildUrl(m.id);
             const shortLabel = formatShortMonthYear(m.id || m.label);
 
@@ -81,10 +91,18 @@ export function MonthSelector({
               <Link
                 key={m.id}
                 href={href}
+                onClick={() => {
+                  if (m.id !== currentMonthId) {
+                    setPendingMonthId(m.id);
+                  }
+                }}
                 aria-label={m.label}
+                aria-current={isActive ? "page" : undefined}
                 className={`flex items-center justify-center h-[51px] px-3.5 sm:px-6 sm:min-w-[150px] rounded-2xl transition-all select-none text-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 active:scale-95 ${
                   isActive
-                    ? "bg-brand-500 dark:bg-brand-600 text-white dark:text-[#0e0d0d] shadow-md shadow-brand-500/20 dark:shadow-none"
+                    ? `bg-brand-500 dark:bg-brand-600 text-white dark:text-[#0e0d0d] shadow-md shadow-brand-500/20 dark:shadow-none ${
+                        isPendingPill ? "opacity-80" : ""
+                      }`
                     : "bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.06] shadow-2xs dark:shadow-none"
                 }`}
               >
@@ -103,6 +121,7 @@ export function MonthSelector({
         {nextUrl ? (
           <Link
             href={nextUrl}
+            onClick={() => setPendingMonthId(months[currentIndex + 1].id)}
             className="w-12 h-12 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 transition-colors shadow-2xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             aria-label="Next month"
           >

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { db } from "@/db";
@@ -35,7 +36,7 @@ export async function createClient() {
  * Verified user session on the server.
  * Never trust client-supplied input for user identity.
  */
-export async function getCurrentUser(): Promise<User | null> {
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   try {
     const supabase = await createClient();
     const {
@@ -50,15 +51,15 @@ export async function getCurrentUser(): Promise<User | null> {
   } catch {
     return null;
   }
-}
+});
 
 /**
  * Fetch verified user + their app profile (role, display_name)
  */
-export async function getCurrentUserProfile(): Promise<{
+export const getCurrentUserProfile = cache(async (): Promise<{
   user: User;
   profile: Profile;
-} | null> {
+} | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
 
@@ -77,4 +78,4 @@ export async function getCurrentUserProfile(): Promise<{
   } catch {
     return null;
   }
-}
+});
