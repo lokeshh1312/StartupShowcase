@@ -66,7 +66,7 @@ function DigitBox({ digit, prefersReducedMotion }: DigitBoxProps) {
 
   return (
     <span
-      className="relative inline-flex items-start justify-center overflow-hidden w-[18px] h-[24px] sm:w-[22px] sm:h-[28px] rounded-md bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 font-bold text-[#ff6600] text-[13px] sm:text-[17px] tabular-nums select-none shrink-0"
+      className="relative inline-flex items-start justify-center overflow-hidden w-[16px] h-[21px] sm:w-[19px] sm:h-[24px] rounded-md bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 font-bold text-[#ff6600] text-[12px] sm:text-[15px] tabular-nums select-none shrink-0"
     >
       <span
         className="flex flex-col items-center w-full"
@@ -198,23 +198,23 @@ export function HomeCounterBadge() {
     <div
       aria-hidden="true"
       data-testid="home-counter-badge"
-      className="fixed right-4 sm:right-6 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] z-30 pointer-events-none select-none inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-2xl bg-white dark:bg-[#161616] border border-slate-200 dark:border-white/10 shadow-md dark:shadow-black/40 text-slate-700 dark:text-slate-300 transition-colors"
+      className="fixed right-2.5 sm:right-3.5 bottom-[calc(0.625rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px))] z-30 pointer-events-none select-none inline-flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-white dark:bg-[#161616] border border-slate-200 dark:border-white/10 shadow-md dark:shadow-black/40 text-slate-700 dark:text-slate-300 transition-colors"
     >
       {/* Pulsing green dot */}
-      <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
+      <span className="relative flex h-1.5 w-1.5 shrink-0 items-center justify-center">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
-        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
       </span>
 
       {/* Digits & commas */}
-      <div className="flex items-center gap-0.5 sm:gap-1 tabular-nums">
+      <div className="flex items-center gap-0.5 tabular-nums">
         {chars.map((ch, idx) => {
           const key = `${state.resetEpoch}-char-${chars.length - 1 - idx}`;
           if (ch === ",") {
             return (
               <span
                 key={key}
-                className="text-slate-400 dark:text-slate-500 font-semibold px-0.5 select-none self-center text-xs sm:text-sm tabular-nums"
+                className="text-slate-400 dark:text-slate-500 font-semibold px-0.5 select-none self-center text-[11px] sm:text-xs tabular-nums"
               >
                 ,
               </span>
@@ -231,7 +231,7 @@ export function HomeCounterBadge() {
       </div>
 
       {/* Label */}
-      <span className="text-xs sm:text-sm font-normal text-slate-700 dark:text-slate-300 pl-0.5 select-none">
+      <span className="text-[11px] sm:text-xs font-normal text-slate-700 dark:text-slate-300 pl-0.5 select-none">
         {COUNTER_LABEL}
       </span>
     </div>
