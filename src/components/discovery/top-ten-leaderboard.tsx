@@ -1,23 +1,18 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Calendar,
-  ChevronDown,
-  Image as ImageIcon,
-} from "lucide-react";
+import { ArrowRight, Image as ImageIcon } from "lucide-react";
 import { FittedImage } from "@/components/common/fitted-image";
 import { StartupLogo } from "@/components/common/startup-logo";
 import { CountryFlag } from "@/components/common/country-flag";
-import { getCountryName, getShortCountryName, formatMonthLabel } from "@/lib/validation";
-import { getPreviousMonthStartString } from "@/lib/dates";
+import { getCountryName, getShortCountryName } from "@/lib/validation";
 import { isAllowedImageUrl } from "@/lib/images";
-import type { TopTenMonth } from "@/server/top-ten";
+import type { TopTenItem } from "@/server/top-ten";
 
 interface TopTenLeaderboardProps {
-  months: TopTenMonth[];
+  items: TopTenItem[];
+  month?: string;
 }
 
 const fallbackGradients = [
@@ -93,55 +88,10 @@ const PLACEHOLDER_THEMES = [
   },
 ] as const;
 
-export function TopTenLeaderboard({ months }: TopTenLeaderboardProps) {
-  const effectiveMonths: TopTenMonth[] =
-    months.length > 0
-      ? months
-      : (() => {
-          const prevId = getPreviousMonthStartString();
-          return [{ id: prevId, label: formatMonthLabel(prevId), items: [] }];
-        })();
-
-  const [selectedMonthId, setSelectedMonthId] = useState<string>(
-    effectiveMonths[0].id
-  );
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (!dropdownOpen) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setDropdownOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setDropdownOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [dropdownOpen]);
-
-  const activeMonth =
-    effectiveMonths.find((m) => m.id === selectedMonthId) ?? effectiveMonths[0];
-  const hasMultipleMonths = effectiveMonths.length > 1;
+export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps) {
   const slots = Array.from({ length: 10 }, (_, idx) => {
     const rank = idx + 1;
-    const item = activeMonth.items.find((i) => i.rank === rank) ?? null;
+    const item = items.find((i) => i.rank === rank) ?? null;
     return { rank, item };
   });
 
@@ -157,98 +107,16 @@ export function TopTenLeaderboard({ months }: TopTenLeaderboardProps) {
   };
 
   return (
-    <section aria-labelledby="top-ten-heading" className="w-full">
-      {/* Header Row */}
-      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2
-          id="top-ten-heading"
-          className="text-[24px] sm:text-[30px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.15] font-calibri min-w-0"
-          style={{
-            fontFamily: "Calibri, var(--font-carlito), Arial, sans-serif",
-          }}
-        >
-          Know your place in the{" "}
-          <span className="text-brand-600 dark:text-brand-400">Top 10</span>
-        </h2>
-
-        {/* Month Pill (Static when 1 month, Dropdown when >1 months) */}
-        <div className="relative shrink-0" ref={dropdownRef}>
-          {hasMultipleMonths ? (
-            <>
-              <button
-                ref={triggerRef}
-                type="button"
-                aria-expanded={dropdownOpen}
-                aria-haspopup="listbox"
-                aria-label={`Selected Top 10 month: ${activeMonth.label}`}
-                onClick={() => setDropdownOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-brand-500/50 hover:bg-slate-50 dark:hover:bg-white/10 rounded-full px-4 py-2 text-xs font-medium transition-all shadow-2xs dark:shadow-none whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                <Calendar
-                  className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>{activeMonth.label}</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${dropdownOpen ? "rotate-180" : ""
-                    }`}
-                  aria-hidden="true"
-                />
-              </button>
-
-              {dropdownOpen && (
-                <ul
-                  role="listbox"
-                  aria-label="Published Top 10 months"
-                  className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-48 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161616] shadow-lg dark:shadow-none py-1.5 z-30"
-                >
-                  {effectiveMonths.map((m) => {
-                    const isSelected = m.id === activeMonth.id;
-                    return (
-                      <li key={m.id} role="presentation">
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          onClick={() => {
-                            setSelectedMonthId(m.id);
-                            setDropdownOpen(false);
-                            triggerRef.current?.focus();
-                          }}
-                          className={`w-full text-left px-4 py-2 text-xs font-medium transition-colors cursor-pointer focus:outline-none focus-visible:bg-slate-100 dark:focus-visible:bg-white/10 ${isSelected
-                            ? "text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-950/30 font-semibold"
-                            : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"
-                            }`}
-                        >
-                          {m.label}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </>
-          ) : (
-            <div className="inline-flex items-center gap-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 rounded-full px-4 py-2 text-xs font-medium shadow-2xs dark:shadow-none whitespace-nowrap">
-              <Calendar
-                className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{activeMonth.label}</span>
-            </div>
-          )}
-        </div>
-      </div>
-
+    <section aria-label="Top 10 startups" className="w-full mt-5">
       {/* Cards Grid */}
-      <div className="mt-4 grid grid-cols-1 gap-2 lg:flex lg:flex-wrap lg:justify-center lg:gap-x-4 lg:gap-y-8">
+      <div className="grid grid-cols-1 gap-2 lg:flex lg:flex-wrap lg:justify-center lg:gap-x-4 lg:gap-y-8">
         {slots.map(({ rank, item }, index) => {
           if (!item) {
             const theme = PLACEHOLDER_THEMES[(rank - 1) % PLACEHOLDER_THEMES.length];
 
             return (
               <div
-                key={`${activeMonth.id}-placeholder-${rank}`}
+                key={`${month}-placeholder-${rank}`}
                 role="group"
                 aria-label={`Top 10 spot ${rank}: not announced yet`}
                 className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161616] border border-white dark:border-[#161616] p-3 sm:p-4 min-w-0 lg:w-[calc((100%_-_3rem)_/_4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:p-0 lg:rounded-none"
@@ -343,7 +211,7 @@ export function TopTenLeaderboard({ months }: TopTenLeaderboardProps) {
 
           return (
             <Link
-              key={`${activeMonth.id}-${item.slug}-${item.rank}`}
+              key={`${month}-${item.slug}-${item.rank}`}
               href={`/startup/${item.slug}`}
               aria-label={`Rank ${item.rank}: ${item.name}`}
               className="group block rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161616] border border-white dark:border-[#161616] hover:bg-slate-50 dark:hover:bg-[#1c1c1c] hover:border-slate-50 dark:hover:border-[#1c1c1c] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 p-3 sm:p-4 min-w-0 lg:w-[calc((100%_-_3rem)_/_4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:hover:bg-transparent lg:dark:hover:bg-transparent lg:hover:border-0 lg:dark:hover:border-0 lg:p-0 lg:rounded-none lg:focus-visible:rounded-2xl lg:focus-visible:ring-offset-2"

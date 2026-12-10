@@ -18,7 +18,7 @@ vi.mock("@/server/startups", () => ({
 }));
 
 vi.mock("@/server/top-ten", () => ({
-  getPublishedTopTenMonths: vi.fn(),
+  getTopTenForMonth: vi.fn(),
 }));
 
 vi.mock("@/lib/seo", async () => {
@@ -105,7 +105,7 @@ describe("HomePage - Show All Approved Startups", () => {
       { id: "fintech", name: "FinTech", count: 5 },
     ]);
 
-    vi.mocked(topTenServer.getPublishedTopTenMonths).mockResolvedValue([]);
+    vi.mocked(topTenServer.getTopTenForMonth).mockResolvedValue([]);
   });
 
   it("exports HOME_LIST_LIMIT = 500", () => {
@@ -182,10 +182,8 @@ describe("HomePage - Show All Approved Startups", () => {
     expect(screen.getAllByText(/25\. Startup 25/).length).toBeGreaterThan(0);
   });
 
-  it("always renders Top 10 section with 10 placeholder cards and previous-month label when nothing is saved", async () => {
-    vi.mocked(topTenServer.getPublishedTopTenMonths).mockResolvedValue([
-      { id: "2026-11-01", label: "November 2026", items: [] },
-    ]);
+  it("renders 10 placeholder cards without 'Know your place in the Top 10' heading when nothing is saved", async () => {
+    vi.mocked(topTenServer.getTopTenForMonth).mockResolvedValue([]);
     vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
       items: [],
       total: 0,
@@ -199,36 +197,31 @@ describe("HomePage - Show All Approved Startups", () => {
     const ui = await HomePage({});
     render(ui);
 
-    expect(screen.getByRole("heading", { name: /Know your place in the Top 10/i })).toBeTruthy();
-    expect(screen.getAllByText("November 2026").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
     expect(
       screen.getAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
     ).toHaveLength(10);
-    const introSection = screen.getByRole("region", { name: "Page introduction" });
-    expect(introSection.getAttribute("id")).toBe("startup-list");
-    expect(introSection.className).toContain("mt-10");
+    expect(topTenServer.getTopTenForMonth).toHaveBeenCalledWith("2026-11-01");
   });
 
-  it("renders Top 10 section before the main h1 section when published data exists and links to #startup-list", async () => {
-    vi.mocked(topTenServer.getPublishedTopTenMonths).mockResolvedValue([
+  it("renders h1 -> MonthSelector -> Top 10 -> #startup-list Categories, and follows ?month= param", async () => {
+    vi.mocked(startupServer.listMonths).mockResolvedValue([
+      { id: "2026-12-01", label: "December 2026", date: "2026-12-01", count: 5 },
+      { id: "2026-11-01", label: "November 2026", date: "2026-11-01", count: 25 },
+    ]);
+    vi.mocked(topTenServer.getTopTenForMonth).mockResolvedValue([
       {
-        id: "2026-11-01",
-        label: "November 2026",
-        items: [
-          {
-            rank: 1,
-            slug: "medlinka",
-            name: "MedLinka",
-            category: "HealthTech",
-            stage: "MVP",
-            countryCode: "US",
-            description: "Connecting clinics worldwide.",
-            coverImage: "",
-            thumbnail: "",
-            logoType: "steth",
-            logoColor: "#2563EB",
-          },
-        ],
+        rank: 1,
+        slug: "medlinka",
+        name: "MedLinka",
+        category: "HealthTech",
+        stage: "MVP",
+        countryCode: "US",
+        description: "Connecting clinics worldwide.",
+        coverImage: "",
+        thumbnail: "",
+        logoType: "steth",
+        logoColor: "#2563EB",
       },
     ]);
     vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
@@ -237,29 +230,38 @@ describe("HomePage - Show All Approved Startups", () => {
       page: 1,
       pageSize: HOME_LIST_LIMIT,
       totalPages: 0,
-      month: "2026-12-01",
-      monthLabel: "December 2026",
+      month: "2026-11-01",
+      monthLabel: "November 2026",
     });
 
-    const ui = await HomePage({});
+    const ui = await HomePage({ searchParams: Promise.resolve({ month: "2026-11-01" }) });
     render(ui);
 
-    const topTenHeading = screen.getByRole("heading", { name: /Know your place in the Top 10/i });
+    expect(topTenServer.getTopTenForMonth).toHaveBeenCalledWith("2026-11-01");
+    expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
+
     const mainHeading = screen.getByRole("heading", { name: /Showcase Your Idea\/Startup to the World/i });
+    const monthSection = screen.getByRole("region", { name: "Month selection" });
+    const topTenSection = screen.getByRole("region", { name: "Top 10 startups" });
+    const categoriesSection = screen.getByRole("region", { name: "Categories" });
+
     expect(
-      topTenHeading.compareDocumentPosition(mainHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+      mainHeading.compareDocumentPosition(monthSection) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      monthSection.compareDocumentPosition(topTenSection) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      topTenSection.compareDocumentPosition(categoriesSection) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
 
-    const introSection = screen.getByRole("region", { name: "Page introduction" });
-    expect(introSection.getAttribute("id")).toBe("startup-list");
-    expect(introSection.className).toContain("mt-10");
-
+    expect(categoriesSection.getAttribute("id")).toBe("startup-list");
     const exploreLink = screen.getByRole("link", { name: /Explore the startups listing/i });
     expect(exploreLink.getAttribute("href")).toBe("#startup-list");
   });
 
-  it("renders h1, list, categories, and 10 placeholder cards when getPublishedTopTenMonths rejects", async () => {
-    vi.mocked(topTenServer.getPublishedTopTenMonths).mockRejectedValue(
+  it("renders h1, list, categories, and 10 placeholder cards when getTopTenForMonth rejects", async () => {
+    vi.mocked(topTenServer.getTopTenForMonth).mockRejectedValue(
       new Error('relation "public.monthly_top_startups" does not exist')
     );
     vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
@@ -280,9 +282,7 @@ describe("HomePage - Show All Approved Startups", () => {
     ).toBeTruthy();
     expect(screen.getAllByText(/1\. Startup 1/).length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "EdTech" })).toBeTruthy();
-    expect(
-      screen.getByRole("heading", { name: /Know your place in the Top 10/i })
-    ).toBeTruthy();
+    expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
     expect(
       screen.getAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
     ).toHaveLength(10);

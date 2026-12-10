@@ -11,10 +11,8 @@ import { getCurrentUserProfile } from "@/lib/supabase/server";
 import { MonthSelector } from "@/components/discovery/month-selector";
 import { TopTenLeaderboard } from "@/components/discovery/top-ten-leaderboard";
 import { LeaderboardTable } from "@/components/startup/leaderboard-table";
-import { getPublishedTopTenMonths } from "@/server/top-ten";
+import { getTopTenForMonth } from "@/server/top-ten";
 import { captureException } from "@/lib/error-tracking";
-import { getPreviousMonthStartString } from "@/lib/dates";
-import { formatMonthLabel } from "@/lib/validation";
 import {
   createMetadata,
   buildOrganizationJsonLd,
@@ -69,16 +67,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ? await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user.id)
       : await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT);
 
-  // Fetch categories with counts and published Top 10 months (resilient if Top 10 query fails)
-  const [categories, topTenMonths] = await Promise.all([
+  // Fetch categories with counts and Top 10 items for the selected month (resilient if Top 10 query fails)
+  const [categories, topTenItems] = await Promise.all([
     listCategories(),
-    getPublishedTopTenMonths().catch((err: unknown) => {
+    getTopTenForMonth(activeMonth).catch((err: unknown) => {
       captureException(err, {
         componentName: "HomePage",
-        actionName: "getPublishedTopTenMonths",
+        actionName: "getTopTenForMonth",
       });
-      const prevMonthId = getPreviousMonthStartString();
-      return [{ id: prevMonthId, label: formatMonthLabel(prevMonthId), items: [] }];
+      return [];
     }),
   ]);
   const topCategories = categories
@@ -101,16 +98,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <JsonLd data={siteJsonLd} />
       <JsonLd data={leaderboardJsonLd} />
 
-      {/* Top Header Flow: Top 10 -> Heading -> Month Tabs -> Category Chips */}
+      {/* Top Header Flow: Heading -> Month Tabs -> Top 10 -> Category Chips */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-[30px]">
-        <TopTenLeaderboard months={topTenMonths} />
-
         {/* Section Header */}
-        <section
-          id="startup-list"
-          aria-label="Page introduction"
-          className="text-center scroll-mt-24 mt-10 sm:mt-12"
-        >
+        <section aria-label="Page introduction" className="text-center">
           <h1
             id="main-heading"
             className="text-[30px] sm:text-[36px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.15] text-center font-calibri min-w-0"
@@ -125,8 +116,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <MonthSelector months={months} activeMonth={activeMonth} />
         </section>
 
+        {/* Top 10 Leaderboard for selected month */}
+        <TopTenLeaderboard items={topTenItems} month={activeMonth} />
+
         {/* Category Chips Section */}
-        <section aria-label="Categories" className="mt-4 space-y-1.5 sm:space-y-0">
+        <section
+          id="startup-list"
+          aria-label="Categories"
+          className="mt-6 space-y-1.5 sm:space-y-0 scroll-mt-24"
+        >
           {/* View all categories link on mobile (< 640px) */}
           <div className="sm:hidden">
             <Link

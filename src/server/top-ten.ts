@@ -1,10 +1,8 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { auditLog, monthlyTopStartups, profiles, startups } from "@/db/schema";
 import { formatStartupRow } from "@/server/startups";
-import { getPreviousMonthStartString } from "@/lib/dates";
-import { formatMonthLabel } from "@/lib/validation";
 
 export interface TopTenItem {
   rank: number;
@@ -18,12 +16,6 @@ export interface TopTenItem {
   thumbnail: string;
   logoType: string;
   logoColor: string;
-}
-
-export interface TopTenMonth {
-  id: string; // "YYYY-MM-01"
-  label: string; // "November 2026"
-  items: TopTenItem[];
 }
 
 export interface TopTenEligibleStartup {
@@ -52,18 +44,11 @@ export interface TopTenAdminData {
 }
 
 /**
- * Fetch published monthly Top 10 lists up to and including the previous UTC month.
- * Never returns the current or future months, never includes sort_priority or admin fields,
- * and silently omits any startup that is no longer approved or is marked as a sample.
+ * Fetch published Top 10 startups for a single month (ordered by rank).
+ * Never includes sort_priority or admin fields, and silently omits any startup
+ * that is no longer approved or is marked as a sample.
  */
-export async function getPublishedTopTenMonths(
-  limit = 12,
-  now: Date = new Date()
-): Promise<TopTenMonth[]> {
-  if (limit <= 0) return [];
-
-  const maxMonth = getPreviousMonthStartString(now);
-
+export async function getTopTenForMonth(month: string): Promise<TopTenItem[]> {
   const rows = await db
     .select({
       topMonth: monthlyTopStartups.month,
@@ -110,33 +95,23 @@ export async function getPublishedTopTenMonths(
     .innerJoin(startups, eq(monthlyTopStartups.startupId, startups.id))
     .where(
       and(
-        lte(monthlyTopStartups.month, maxMonth),
+        eq(monthlyTopStartups.month, month),
         eq(startups.status, "approved"),
         eq(startups.isSample, false)
       )
     )
-    .orderBy(desc(monthlyTopStartups.month), asc(monthlyTopStartups.rank));
+    .orderBy(asc(monthlyTopStartups.rank));
 
-  const monthsMap = new Map<string, TopTenItem[]>();
-  monthsMap.set(maxMonth, []);
+  const items: TopTenItem[] = [];
 
   for (const row of rows) {
-    const monthId = String(row.topMonth);
-    if (monthId > maxMonth) continue;
+    if (String(row.topMonth) !== month) continue;
 
     const formatted = formatStartupRow(
       row.startup as unknown as Record<string, unknown>
     );
     if (formatted.status !== "approved" || formatted.isSample) continue;
-
-    let items = monthsMap.get(monthId);
-    if (!items) {
-      if (monthsMap.size >= limit) continue;
-      items = [];
-      monthsMap.set(monthId, items);
-    }
-
-    if (items.length >= 10) continue;
+    if (items.length >= 10) break;
 
     items.push({
       rank: Number(row.rank),
@@ -153,14 +128,7 @@ export async function getPublishedTopTenMonths(
     });
   }
 
-  return Array.from(monthsMap.entries())
-    .sort(([a], [b]) => b.localeCompare(a))
-    .slice(0, limit)
-    .map(([id, items]) => ({
-      id,
-      label: formatMonthLabel(id),
-      items: items.sort((a, b) => a.rank - b.rank),
-    }));
+  return items.sort((a, b) => a.rank - b.rank);
 }
 
 /**

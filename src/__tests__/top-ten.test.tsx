@@ -91,9 +91,8 @@ vi.mock("@/db", () => {
 });
 
 import {
-  getPublishedTopTenMonths,
+  getTopTenForMonth,
   getTopTenAdminData,
-  type TopTenMonth,
 } from "@/server/top-ten";
 import {
   getTopTenAdminDataAction,
@@ -144,7 +143,7 @@ function makeStartupRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
-describe("getPublishedTopTenMonths", () => {
+describe("getTopTenForMonth", () => {
   beforeEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -152,21 +151,13 @@ describe("getPublishedTopTenMonths", () => {
     mockTxSelectQueue.length = 0;
   });
 
-  it("orders items by rank, excludes current/future months, excludes rejected/sample startups, never returns sort_priority, and respects limit", async () => {
-    const now = new Date("2026-12-15T12:00:00Z"); // prev month = 2026-11-01
+  it("orders items by rank, excludes other months and rejected/sample startups, and never returns sort_priority", async () => {
     mockDbSelectQueue.push([
-      // Future / current month rows (should be excluded)
       {
         topMonth: "2026-12-01",
         rank: 1,
         startup: makeStartupRow({ slug: "dec-startup" }),
       },
-      {
-        topMonth: "2027-01-01",
-        rank: 1,
-        startup: makeStartupRow({ slug: "jan-startup" }),
-      },
-      // Previous month (2026-11-01), out of order ranks + rejected + sample
       {
         topMonth: "2026-11-01",
         rank: 3,
@@ -187,58 +178,24 @@ describe("getPublishedTopTenMonths", () => {
         rank: 1,
         startup: makeStartupRow({ slug: "rank-1", ideaTitle: "First" }),
       },
-      // Older months
-      {
-        topMonth: "2026-10-01",
-        rank: 1,
-        startup: makeStartupRow({ slug: "oct-1", ideaTitle: "Oct First" }),
-      },
-      {
-        topMonth: "2026-09-01",
-        rank: 1,
-        startup: makeStartupRow({ slug: "sep-1", ideaTitle: "Sep First" }),
-      },
     ]);
 
-    const result = await getPublishedTopTenMonths(2, now);
-    expect(result).toHaveLength(2);
-    expect(result[0].id).toBe("2026-11-01");
-    expect(result[0].label).toBe("November 2026");
-    expect(result[0].items.map((i) => [i.rank, i.slug])).toEqual([
+    const result = await getTopTenForMonth("2026-11-01");
+    expect(result.map((i) => [i.rank, i.slug])).toEqual([
       [1, "rank-1"],
       [3, "rank-3"], // Keeps stored rank 3, does not renumber
     ]);
 
     // Never returns sortPriority / sort_priority
-    const firstItem = result[0].items[0] as unknown as Record<string, unknown>;
+    const firstItem = result[0] as unknown as Record<string, unknown>;
     expect(firstItem.sortPriority).toBeUndefined();
     expect(firstItem.sort_priority).toBeUndefined();
-
-    // Limit works (September excluded because limit=2)
-    expect(result[1].id).toBe("2026-10-01");
   });
 
-  it("always includes the previous month first even when empty, followed by older published months", async () => {
-    const now = new Date("2026-12-15T12:00:00Z");
-    mockDbSelectQueue.push([
-      {
-        topMonth: "2026-10-01",
-        rank: 1,
-        startup: makeStartupRow({ slug: "oct-1" }),
-      },
-    ]);
-
-    const resultWithOlder = await getPublishedTopTenMonths(12, now);
-    expect(resultWithOlder.map((m) => m.id)).toEqual(["2026-11-01", "2026-10-01"]);
-    expect(resultWithOlder[0].label).toBe("November 2026");
-    expect(resultWithOlder[0].items).toEqual([]);
-    expect(resultWithOlder[1].items).toHaveLength(1);
-
+  it("returns [] when no Top 10 startups are saved for the month", async () => {
     mockDbSelectQueue.push([]);
-    const emptyResult = await getPublishedTopTenMonths(12, now);
-    expect(emptyResult).toEqual([
-      { id: "2026-11-01", label: "November 2026", items: [] },
-    ]);
+    const emptyResult = await getTopTenForMonth("2026-11-01");
+    expect(emptyResult).toEqual([]);
   });
 });
 
@@ -421,11 +378,11 @@ describe("TopTenLeaderboard Component", () => {
       logoColor: "#2563EB",
     }));
 
-  it("uses centered flex wrap 4-column desktop container and quarter-width cards without lg:grid-flow-col", () => {
-    const tenMonths: TopTenMonth[] = [
-      { id: "2026-11-01", label: "November 2026", items: makeItems(10) },
-    ];
-    const { container } = render(<TopTenLeaderboard months={tenMonths} />);
+  it("uses centered flex wrap 4-column desktop container and quarter-width cards without lg:grid-flow-col or 'Know your place in the Top 10' heading", () => {
+    const { container } = render(
+      <TopTenLeaderboard items={makeItems(10)} month="2026-11-01" />
+    );
+    expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
     const gridContainer = container.querySelector("div.grid");
     expect(gridContainer?.className).toContain("lg:flex");
     expect(gridContainer?.className).toContain("lg:flex-wrap");
@@ -445,29 +402,25 @@ describe("TopTenLeaderboard Component", () => {
   });
 
   it("renders separate phone, tablet (with lg:hidden), and desktop big-thumbnail layouts with flag-only meta on desktop", () => {
-    const monthsWithImage: TopTenMonth[] = [
+    const itemsWithImage = [
       {
-        id: "2026-11-01",
-        label: "November 2026",
-        items: [
-          {
-            rank: 1,
-            slug: "desert-ai",
-            name: "Desert AI",
-            category: "Artificial Intelligence",
-            stage: "Live",
-            countryCode: "AE",
-            description: "Building AI infrastructure in the Gulf.",
-            coverImage: "/startups/desert-cover.png",
-            thumbnail: "",
-            logoType: "cpu",
-            logoColor: "#2563EB",
-          },
-        ],
+        rank: 1,
+        slug: "desert-ai",
+        name: "Desert AI",
+        category: "Artificial Intelligence",
+        stage: "Live",
+        countryCode: "AE",
+        description: "Building AI infrastructure in the Gulf.",
+        coverImage: "/startups/desert-cover.png",
+        thumbnail: "",
+        logoType: "cpu",
+        logoColor: "#2563EB",
       },
     ];
 
-    const { container } = render(<TopTenLeaderboard months={monthsWithImage} />);
+    const { container } = render(
+      <TopTenLeaderboard items={itemsWithImage} month="2026-11-01" />
+    );
     const cardLink = screen.getByRole("link", { name: "Rank 1: Desert AI" });
 
     const phoneWrapper = cardLink.querySelector("div.sm\\:hidden");
@@ -497,60 +450,20 @@ describe("TopTenLeaderboard Component", () => {
     expect(container.querySelector("[class*='lg:grid-flow-col']")).toBeNull();
   });
 
-  it("renders static pill for 1 month, dropdown for >1 months, swaps cards on select, links to /startup/<slug>, no like button, renders flag & short country", () => {
-    const oneMonth: TopTenMonth[] = [
-      { id: "2026-11-01", label: "November 2026", items: makeItems(2) },
-    ];
-    const { rerender } = render(<TopTenLeaderboard months={oneMonth} />);
+  it("renders no month dropdown, links to /startup/<slug>, no like button, and renders flag & short country", () => {
+    render(<TopTenLeaderboard items={makeItems(2)} month="2026-11-01" />);
     expect(screen.queryByRole("button", { name: /Selected Top 10 month/i })).toBeNull();
-    expect(screen.getByText("November 2026")).toBeTruthy();
-
-    const twoMonths: TopTenMonth[] = [
-      { id: "2026-11-01", label: "November 2026", items: makeItems(2) },
-      {
-        id: "2026-10-01",
-        label: "October 2026",
-        items: [
-          {
-            rank: 1,
-            slug: "oct-hero",
-            name: "Oct Hero",
-            category: "FinTech",
-            stage: "Live",
-            countryCode: "GB",
-            description: "UK fintech",
-            coverImage: "",
-            thumbnail: "",
-            logoType: "coin",
-            logoColor: "#2563EB",
-          },
-        ],
-      },
-    ];
-    rerender(<TopTenLeaderboard months={twoMonths} />);
+    expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
 
     const cardLink = screen.getByRole("link", { name: "Rank 1: Startup 1" });
     expect(cardLink.getAttribute("href")).toBe("/startup/startup-1");
     expect(screen.queryByRole("button", { name: /like/i })).toBeNull();
     expect(screen.getAllByText("USA").length).toBeGreaterThan(0);
     expect(screen.getAllByRole("img", { name: "United States of America" }).length).toBeGreaterThan(0);
-
-    const trigger = screen.getByRole("button", { name: /Selected Top 10 month/i });
-    fireEvent.click(trigger);
-    const octOption = screen.getByRole("option", { name: "October 2026" });
-    fireEvent.click(octOption);
-
-    expect(screen.getByRole("link", { name: "Rank 1: Oct Hero" }).getAttribute("href")).toBe(
-      "/startup/oct-hero"
-    );
-    expect(screen.getAllByText("UK").length).toBeGreaterThan(0);
   });
 
   it("renders 10 non-clickable placeholder cards with '?' when nothing is saved", () => {
-    const emptyMonth: TopTenMonth[] = [
-      { id: "2026-11-01", label: "November 2026", items: [] },
-    ];
-    const { container } = render(<TopTenLeaderboard months={emptyMonth} />);
+    const { container } = render(<TopTenLeaderboard items={[]} month="2026-11-01" />);
 
     const placeholders = screen.getAllByRole("group", {
       name: /Top 10 spot \d+: not announced yet/i,
@@ -575,9 +488,7 @@ describe("TopTenLeaderboard Component", () => {
       { ...makeItems(1)[0], rank: 7, slug: "seventh-one", name: "Seventh One" },
     ];
     const { container, rerender } = render(
-      <TopTenLeaderboard
-        months={[{ id: "2026-11-01", label: "November 2026", items: partialItems }]}
-      />
+      <TopTenLeaderboard items={partialItems} month="2026-11-01" />
     );
 
     const grid = container.querySelector("div.grid")!;
@@ -594,9 +505,7 @@ describe("TopTenLeaderboard Component", () => {
     ).toHaveLength(7);
 
     rerender(
-      <TopTenLeaderboard
-        months={[{ id: "2026-11-01", label: "November 2026", items: makeItems(10) }]}
-      />
+      <TopTenLeaderboard items={makeItems(10)} month="2026-11-01" />
     );
     expect(
       screen.queryAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
