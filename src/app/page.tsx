@@ -9,7 +9,10 @@ import {
 } from "@/server/startups";
 import { getCurrentUserProfile } from "@/lib/supabase/server";
 import { MonthSelector } from "@/components/discovery/month-selector";
+import { TopTenLeaderboard } from "@/components/discovery/top-ten-leaderboard";
 import { LeaderboardTable } from "@/components/startup/leaderboard-table";
+import { getTopTenForMonth } from "@/server/top-ten";
+import { captureException } from "@/lib/error-tracking";
 import {
   createMetadata,
   buildOrganizationJsonLd,
@@ -64,8 +67,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ? await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT, user.id)
       : await getLeaderboard(activeMonth, 1, HOME_LIST_LIMIT);
 
-  // Fetch categories with counts
-  const categories = await listCategories();
+  // Fetch categories with counts and Top 10 items for the selected month (resilient if Top 10 query fails)
+  const [categories, topTenItems] = await Promise.all([
+    listCategories(),
+    getTopTenForMonth(activeMonth).catch((err: unknown) => {
+      captureException(err, {
+        componentName: "HomePage",
+        actionName: "getTopTenForMonth",
+      });
+      return [];
+    }),
+  ]);
   const topCategories = categories
     .filter((c) => c.count > 0)
     .slice(0, 8);
@@ -86,7 +98,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <JsonLd data={siteJsonLd} />
       <JsonLd data={leaderboardJsonLd} />
 
-      {/* Top Header Flow: Heading -> Month Tabs -> Category Chips */}
+      {/* Top Header Flow: Heading -> Month Tabs -> Top 10 -> Category Chips */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-[30px]">
         {/* Section Header */}
         <section aria-label="Page introduction" className="text-center">
@@ -104,8 +116,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <MonthSelector months={months} activeMonth={activeMonth} />
         </section>
 
+        {/* Top 10 Leaderboard for selected month */}
+        <TopTenLeaderboard items={topTenItems} month={activeMonth} />
+
         {/* Category Chips Section */}
-        <section aria-label="Categories" className="mt-4 space-y-1.5 sm:space-y-0">
+        <section
+          id="startup-list"
+          aria-label="Categories"
+          className="mt-6 space-y-1.5 sm:space-y-0 scroll-mt-24"
+        >
           {/* View all categories link on mobile (< 640px) */}
           <div className="sm:hidden">
             <Link

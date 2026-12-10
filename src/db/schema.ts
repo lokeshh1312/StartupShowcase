@@ -12,6 +12,7 @@ import {
   index,
   uniqueIndex,
   char,
+  smallint,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -321,6 +322,33 @@ export const investorRegions = pgTable(
   ]
 );
 
+// 13. Monthly Top Startups Table (Admin-curated Top 10 per month)
+export const monthlyTopStartups = pgTable(
+  "monthly_top_startups",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    month: date("month", { mode: "string" }).notNull(),
+    rank: smallint("rank").notNull(),
+    startupId: uuid("startup_id")
+      .notNull()
+      .references(() => startups.id, { onDelete: "cascade" }),
+    chosenBy: uuid("chosen_by").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("idx_monthly_top_startups_month_rank").on(table.month, table.rank),
+    uniqueIndex("monthly_top_startups_month_rank_key").on(table.month, table.rank),
+    uniqueIndex("monthly_top_startups_month_startup_id_key").on(
+      table.month,
+      table.startupId
+    ),
+  ]
+);
+
 // Relations
 export const profilesRelations = relations(profiles, ({ many }) => ({
   startups: many(startups),
@@ -344,7 +372,22 @@ export const startupsRelations = relations(startups, ({ one, many }) => ({
   comments: many(startupComments),
   views: many(startupViews),
   payments: many(payments),
+  monthlyTopEntries: many(monthlyTopStartups),
 }));
+
+export const monthlyTopStartupsRelations = relations(
+  monthlyTopStartups,
+  ({ one }) => ({
+    startup: one(startups, {
+      fields: [monthlyTopStartups.startupId],
+      references: [startups.id],
+    }),
+    chosenByProfile: one(profiles, {
+      fields: [monthlyTopStartups.chosenBy],
+      references: [profiles.id],
+    }),
+  })
+);
 
 export const paymentsRelations = relations(payments, ({ one }) => ({
   user: one(profiles, {
@@ -412,3 +455,6 @@ export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
 export type AuditLogEntry = typeof auditLog.$inferSelect;
 export type InvestorRegion = typeof investorRegions.$inferSelect;
 export type NewInvestorRegion = typeof investorRegions.$inferInsert;
+
+export type MonthlyTopStartup = typeof monthlyTopStartups.$inferSelect;
+export type NewMonthlyTopStartup = typeof monthlyTopStartups.$inferInsert;

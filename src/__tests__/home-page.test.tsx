@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import HomePage, { HOME_LIST_LIMIT } from "@/app/page";
 import * as startupServer from "@/server/startups";
+import * as topTenServer from "@/server/top-ten";
 import * as seoLib from "@/lib/seo";
 import type { FormattedStartup } from "@/server/startups";
 
@@ -14,6 +15,10 @@ vi.mock("@/server/startups", () => ({
   getLeaderboard: vi.fn(),
   listMonths: vi.fn(),
   listCategories: vi.fn(),
+}));
+
+vi.mock("@/server/top-ten", () => ({
+  getTopTenForMonth: vi.fn(),
 }));
 
 vi.mock("@/lib/seo", async () => {
@@ -99,6 +104,8 @@ describe("HomePage - Show All Approved Startups", () => {
       { id: "edtech", name: "EdTech", count: 10 },
       { id: "fintech", name: "FinTech", count: 5 },
     ]);
+
+    vi.mocked(topTenServer.getTopTenForMonth).mockResolvedValue([]);
   });
 
   it("exports HOME_LIST_LIMIT = 500", () => {
@@ -173,5 +180,111 @@ describe("HomePage - Show All Approved Startups", () => {
     expect(screen.getAllByText(/1\. Startup 1/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/11\. Startup 11/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/25\. Startup 25/).length).toBeGreaterThan(0);
+  });
+
+  it("renders 10 placeholder cards without 'Know your place in the Top 10' heading when nothing is saved", async () => {
+    vi.mocked(topTenServer.getTopTenForMonth).mockResolvedValue([]);
+    vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: HOME_LIST_LIMIT,
+      totalPages: 0,
+      month: "2026-11-01",
+      monthLabel: "November 2026",
+    });
+
+    const ui = await HomePage({});
+    render(ui);
+
+    expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
+    expect(
+      screen.getAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
+    ).toHaveLength(10);
+    expect(topTenServer.getTopTenForMonth).toHaveBeenCalledWith("2026-11-01");
+  });
+
+  it("renders h1 -> MonthSelector -> Top 10 -> #startup-list Categories, and follows ?month= param", async () => {
+    vi.mocked(startupServer.listMonths).mockResolvedValue([
+      { id: "2026-12-01", label: "December 2026", date: "2026-12-01", count: 5 },
+      { id: "2026-11-01", label: "November 2026", date: "2026-11-01", count: 25 },
+    ]);
+    vi.mocked(topTenServer.getTopTenForMonth).mockResolvedValue([
+      {
+        rank: 1,
+        slug: "medlinka",
+        name: "MedLinka",
+        category: "HealthTech",
+        stage: "MVP",
+        countryCode: "US",
+        description: "Connecting clinics worldwide.",
+        coverImage: "",
+        thumbnail: "",
+        logoType: "steth",
+        logoColor: "#2563EB",
+      },
+    ]);
+    vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: HOME_LIST_LIMIT,
+      totalPages: 0,
+      month: "2026-11-01",
+      monthLabel: "November 2026",
+    });
+
+    const ui = await HomePage({ searchParams: Promise.resolve({ month: "2026-11-01" }) });
+    render(ui);
+
+    expect(topTenServer.getTopTenForMonth).toHaveBeenCalledWith("2026-11-01");
+    expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
+
+    const mainHeading = screen.getByRole("heading", { name: /Showcase Your Idea\/Startup to the World/i });
+    const monthSection = screen.getByRole("region", { name: "Month selection" });
+    const topTenSection = screen.getByRole("region", { name: "Top 10 startups" });
+    const categoriesSection = screen.getByRole("region", { name: "Categories" });
+
+    expect(
+      mainHeading.compareDocumentPosition(monthSection) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      monthSection.compareDocumentPosition(topTenSection) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      topTenSection.compareDocumentPosition(categoriesSection) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    expect(categoriesSection.getAttribute("id")).toBe("startup-list");
+    const exploreLink = screen.getByRole("link", { name: /Explore the startups listing/i });
+    expect(exploreLink.getAttribute("href")).toBe("#startup-list");
+  });
+
+  it("renders h1, list, categories, and 10 placeholder cards when getTopTenForMonth rejects", async () => {
+    vi.mocked(topTenServer.getTopTenForMonth).mockRejectedValue(
+      new Error('relation "public.monthly_top_startups" does not exist')
+    );
+    vi.mocked(startupServer.getLeaderboard).mockResolvedValue({
+      items: [createMockStartup(0)],
+      total: 1,
+      page: 1,
+      pageSize: HOME_LIST_LIMIT,
+      totalPages: 1,
+      month: "2026-11-01",
+      monthLabel: "November 2026",
+    });
+
+    const ui = await HomePage({});
+    render(ui);
+
+    expect(
+      screen.getByRole("heading", { name: /Showcase Your Idea\/Startup to the World/i })
+    ).toBeTruthy();
+    expect(screen.getAllByText(/1\. Startup 1/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "EdTech" })).toBeTruthy();
+    expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
+    expect(
+      screen.getAllByRole("group", { name: /Top 10 spot \d+: not announced yet/i })
+    ).toHaveLength(10);
   });
 });

@@ -28,6 +28,11 @@ import {
   deleteInvestorRegion,
   getAdminInvestorRegions,
 } from "@/server/investor-network";
+import {
+  getTopTenAdminData,
+  setMonthlyTopStartups,
+} from "@/server/top-ten";
+import { getUtcMonthStart, toUtcDateString } from "@/lib/dates";
 import { formatActionError } from "@/server/errors";
 import { captureException } from "@/lib/error-tracking";
 import {
@@ -582,6 +587,111 @@ export async function pinStartupAction(
     return { ok: true };
   } catch (err: unknown) {
     return { ok: false, error: formatActionError(err) };
+  }
+}
+
+const topTenMonthSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])-01$/, "Invalid month format (expected YYYY-MM-01).");
+
+const getTopTenAdminDataSchema = z.object({
+  month: topTenMonthSchema,
+  includeAllMonths: z.boolean(),
+});
+
+const setMonthlyTopStartupsSchema = z.object({
+  month: topTenMonthSchema,
+  entries: z
+    .array(
+      z.object({
+        rank: z.number().int().min(1).max(10),
+        startupId: z.string().uuid("Invalid startup ID."),
+      })
+    )
+    .max(10, "At most 10 entries are allowed.")
+    .superRefine((items, ctx) => {
+      const ranks = new Set<number>();
+      const ids = new Set<string>();
+      for (const item of items) {
+        if (ranks.has(item.rank)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Duplicate rank ${item.rank}.`,
+          });
+        }
+        ranks.add(item.rank);
+        if (ids.has(item.startupId)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Duplicate startup selected.",
+          });
+        }
+        ids.add(item.startupId);
+      }
+    }),
+});
+
+/**
+ * Fetch eligible startups and current Top 10 entries for a given month (admin only)
+ */
+export async function getTopTenAdminDataAction(
+  month: string,
+  includeAllMonths: boolean
+) {
+  const authData = await getCurrentUserProfile();
+  if (!authData || authData.profile.role !== "admin") {
+    return { error: "Forbidden: Admin privileges required." };
+  }
+
+  const parsed = getTopTenAdminDataSchema.safeParse({ month, includeAllMonths });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message || "Invalid input." };
+  }
+
+  try {
+    const data = await getTopTenAdminData(
+      parsed.data.month,
+      parsed.data.includeAllMonths
+    );
+    return data;
+  } catch (err: unknown) {
+    return { error: formatActionError(err) };
+  }
+}
+
+/**
+ * Atomically replace a month's Top 10 startups (admin only)
+ */
+export async function setMonthlyTopStartupsAction(
+  month: string,
+  entries: Array<{ rank: number; startupId: string }>
+) {
+  const authData = await getCurrentUserProfile();
+  if (!authData || authData.profile.role !== "admin") {
+    return { error: "Forbidden: Admin privileges required." };
+  }
+
+  const parsed = setMonthlyTopStartupsSchema.safeParse({ month, entries });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message || "Invalid input." };
+  }
+
+  const currentMonth = toUtcDateString(getUtcMonthStart(new Date()));
+  if (parsed.data.month > currentMonth) {
+    return { error: "Cannot set Top 10 for a future month." };
+  }
+
+  try {
+    await setMonthlyTopStartups(
+      parsed.data.month,
+      parsed.data.entries,
+      authData.user.id
+    );
+    revalidatePath("/");
+    revalidatePath("/admin");
+    return { success: true };
+  } catch (err: unknown) {
+    return { error: formatActionError(err) };
   }
 }
 
