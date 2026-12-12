@@ -5,7 +5,9 @@ import { updateStartupAction } from "@/server/actions";
 import * as supabaseServer from "@/lib/supabase/server";
 
 vi.mock("next/cache", () => ({
+  unstable_cache: <T extends (...args: never[]) => unknown>(fn: T) => fn,
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 describe("updateStartup & updateStartupAction - locked live listings", () => {

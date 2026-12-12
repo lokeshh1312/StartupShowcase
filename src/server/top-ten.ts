@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { auditLog, monthlyTopStartups, profiles, startups } from "@/db/schema";
@@ -48,7 +49,7 @@ export interface TopTenAdminData {
  * Never includes sort_priority or admin fields, and silently omits any startup
  * that is no longer approved or is marked as a sample.
  */
-export async function getTopTenForMonth(month: string): Promise<TopTenItem[]> {
+async function getTopTenForMonthUncached(month: string): Promise<TopTenItem[]> {
   const rows = await db
     .select({
       topMonth: monthlyTopStartups.month,
@@ -129,6 +130,14 @@ export async function getTopTenForMonth(month: string): Promise<TopTenItem[]> {
   }
 
   return items.sort((a, b) => a.rank - b.rank);
+}
+
+export async function getTopTenForMonth(month: string): Promise<TopTenItem[]> {
+  return unstable_cache(
+    () => getTopTenForMonthUncached(month),
+    ["public-home-top-ten", month],
+    { revalidate: 60, tags: ["public-home"] }
+  )();
 }
 
 /**
