@@ -68,6 +68,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    minimumCacheTTL: 2592000,
+    formats: ["image/webp"],
     remotePatterns: [
       ...(supabaseHost
         ? [

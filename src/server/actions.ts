@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq, and, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -523,6 +523,7 @@ export async function deleteStartupAction(startupId: string) {
     revalidatePath("/me/submissions");
     revalidatePath("/admin");
     revalidatePath("/");
+    revalidateTag("public-home");
     revalidatePath("/browse");
     return { success: true };
   } catch (err: unknown) {
@@ -547,6 +548,7 @@ export async function moderateStartupAction(
     const updated = await moderateStartup(idOrSlug, status, authData.user.id, rejectionReason);
     revalidatePath("/admin");
     revalidatePath("/");
+    revalidateTag("public-home");
     revalidatePath("/browse");
     return { success: true, startup: updated };
   } catch (err: unknown) {
@@ -580,6 +582,7 @@ export async function pinStartupAction(
     await setStartupPinned(parsed.data.startupId, parsed.data.pinned, authData.user.id);
     revalidatePath("/admin");
     revalidatePath("/");
+    revalidateTag("public-home");
     revalidatePath("/browse");
     revalidatePath("/months", "layout");
     revalidatePath("/categories", "layout");
@@ -688,6 +691,7 @@ export async function setMonthlyTopStartupsAction(
       authData.user.id
     );
     revalidatePath("/");
+    revalidateTag("public-home");
     revalidatePath("/admin");
     return { success: true };
   } catch (err: unknown) {

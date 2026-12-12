@@ -8,6 +8,15 @@ export async function middleware(request: NextRequest) {
     },
   });
 
+  const isPrefetch = request.headers.has("next-router-prefetch");
+  const hasSupabaseSessionCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+
+  if (isPrefetch || !hasSupabaseSessionCookie) {
+    return response;
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 

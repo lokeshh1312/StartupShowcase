@@ -10,7 +10,9 @@ import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/re
 const {
   mockGetCurrentUserProfile,
   mockRevalidatePath,
+  mockRevalidateTag,
   mockDbSelectQueue,
+  mockDbExecuteQueue,
   mockDbDeleteWhere,
   mockDbInsertValues,
   mockTxDeleteWhere,
@@ -19,7 +21,9 @@ const {
 } = vi.hoisted(() => ({
   mockGetCurrentUserProfile: vi.fn(),
   mockRevalidatePath: vi.fn(),
+  mockRevalidateTag: vi.fn(),
   mockDbSelectQueue: [] as unknown[][],
+  mockDbExecuteQueue: [] as unknown[][],
   mockDbDeleteWhere: vi.fn(),
   mockDbInsertValues: vi.fn(),
   mockTxDeleteWhere: vi.fn(),
@@ -30,7 +34,9 @@ const {
 vi.mock("server-only", () => ({}));
 
 vi.mock("next/cache", () => ({
+  unstable_cache: <T extends (...args: never[]) => unknown>(fn: T) => fn,
   revalidatePath: mockRevalidatePath,
+  revalidateTag: mockRevalidateTag,
 }));
 
 vi.mock("next/link", () => ({
@@ -76,6 +82,7 @@ vi.mock("@/db", () => {
     db: {
       select: () => makeSelectChain(mockDbSelectQueue),
       selectDistinct: () => makeSelectChain(mockDbSelectQueue),
+      execute: () => Promise.resolve(mockDbExecuteQueue.length > 0 ? mockDbExecuteQueue.shift() : []),
       delete: () => ({ where: mockDbDeleteWhere }),
       insert: () => ({ values: mockDbInsertValues }),
       transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
@@ -94,6 +101,7 @@ import {
   getTopTenForMonth,
   getTopTenAdminData,
 } from "@/server/top-ten";
+import { listMonths, listCategories } from "@/server/startups";
 import {
   getTopTenAdminDataAction,
   setMonthlyTopStartupsAction,
@@ -196,6 +204,26 @@ describe("getTopTenForMonth", () => {
     mockDbSelectQueue.push([]);
     const emptyResult = await getTopTenForMonth("2026-11-01");
     expect(emptyResult).toEqual([]);
+  });
+
+  it("cached listMonths and listCategories return the expected data shapes", async () => {
+    mockDbExecuteQueue.push([
+      { month: "2026-12-01", month_label: "December 2026", count: 4 },
+      { month: "2026-11-01", month_label: "", count: 2 },
+    ]);
+    const months = await listMonths();
+    expect(months).toEqual([
+      { id: "2026-12-01", label: "December 2026", date: "2026-12-01", count: 4 },
+      { id: "2026-11-01", label: "November 2026", date: "2026-11-01", count: 2 },
+    ]);
+
+    mockDbExecuteQueue.push([{ category: "FinTech", count: 7 }]);
+    const categories = await listCategories();
+    expect(categories.find((c) => c.name === "FinTech")).toEqual({
+      id: "FinTech",
+      name: "FinTech",
+      count: 7,
+    });
   });
 });
 
@@ -345,6 +373,7 @@ describe("Admin Top 10 Server Actions", () => {
       })
     );
     expect(mockRevalidatePath).toHaveBeenCalledWith("/");
+    expect(mockRevalidateTag).toHaveBeenCalledWith("public-home");
     expect(mockRevalidatePath).toHaveBeenCalledWith("/admin");
 
     // Empty list clears

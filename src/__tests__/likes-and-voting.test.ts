@@ -22,7 +22,9 @@ vi.mock("next/headers", () => ({
 
 // Mock next/cache
 vi.mock("next/cache", () => ({
+  unstable_cache: <T extends (...args: never[]) => unknown>(fn: T) => fn,
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 describe("Likes and Voting Integrity", () => {

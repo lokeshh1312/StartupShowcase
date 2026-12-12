@@ -23,13 +23,13 @@ export function FittedImage({
 }: FittedImageProps) {
   return (
     <div className={`relative w-full h-full overflow-hidden ${className}`.trim()}>
-      {/* Layer 1: Blurred ambient background fill (always lazy, small sizes) */}
+      {/* Layer 1: Blurred ambient background fill (always lazy, same sizes as foreground) */}
       <Image
         src={src}
         alt=""
         fill
         aria-hidden="true"
-        sizes="64px"
+        sizes={sizes}
         className="object-cover scale-110 blur-xl opacity-60 dark:opacity-40 pointer-events-none"
       />
       {/* Layer 2: Uncropped foreground image */}

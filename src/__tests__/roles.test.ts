@@ -10,6 +10,7 @@ import type { User } from "@supabase/supabase-js";
 import type { Profile } from "@/db/schema";
 
 vi.mock("next/cache", () => ({
+  unstable_cache: <T extends (...args: never[]) => unknown>(fn: T) => fn,
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),
 }));

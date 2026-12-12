@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { eq, and, sql, desc, SQL, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -548,7 +549,7 @@ export async function getLeaderboard(
 /**
  * List distinct launch months present in the database, ordered chronologically descending
  */
-export async function listMonths(): Promise<
+async function listMonthsUncached(): Promise<
   Array<{ id: string; label: string; date: string; count: number }>
 > {
   const rows = await db.execute<{
@@ -574,10 +575,16 @@ export async function listMonths(): Promise<
   }));
 }
 
+export const listMonths = unstable_cache(
+  listMonthsUncached,
+  ["public-home-list-months"],
+  { revalidate: 60, tags: ["public-home"] }
+);
+
 /**
  * List startup categories with approved startup counts
  */
-export async function listCategories(): Promise<
+async function listCategoriesUncached(): Promise<
   Array<{ id: string; name: string; count: number }>
 > {
   const rows = await db.execute<{
@@ -601,6 +608,12 @@ export async function listCategories(): Promise<
     count: countsMap.get(cat) || 0,
   }));
 }
+
+export const listCategories = unstable_cache(
+  listCategoriesUncached,
+  ["public-home-list-categories"],
+  { revalidate: 60, tags: ["public-home"] }
+);
 
 /**
  * Create a new startup submission (validated with zod, status 'awaiting_payment')

@@ -37,7 +37,7 @@ describe("FittedImage Component", () => {
     expect(bgImg.className).toContain("opacity-60");
     expect(bgImg.className).toContain("dark:opacity-40");
     expect(bgImg.className).toContain("pointer-events-none");
-    expect(bgImg.getAttribute("sizes")).toBe("64px");
+    expect(bgImg.getAttribute("sizes")).toBe("(max-width: 1200px) 100vw, 1152px");
     expect(bgImg.getAttribute("loading")).toBe("lazy");
 
     // Layer 2: uncropped foreground image

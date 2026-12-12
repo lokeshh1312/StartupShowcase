@@ -15,7 +15,9 @@ import { AdminPanel } from "@/components/admin/admin-panel";
 import type { FormattedStartup } from "@/server/startups";
 
 vi.mock("next/cache", () => ({
+  unstable_cache: <T extends (...args: never[]) => unknown>(fn: T) => fn,
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 vi.mock("next/link", () => ({
