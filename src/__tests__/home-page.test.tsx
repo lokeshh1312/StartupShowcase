@@ -260,8 +260,14 @@ describe("HomePage - Show All Approved Startups", () => {
     ).toBeTruthy();
 
     expect(categoriesSection.getAttribute("id")).toBe("startup-list");
-    const exploreLink = screen.getByRole("link", { name: /Explore the startups listing/i });
-    expect(exploreLink.getAttribute("href")).toBe("#startup-list");
+    expect(screen.queryByRole("link", { name: /Explore the startups listing/i })).toBeNull();
+    expect(screen.queryByText(/Explore the startups listing/i)).toBeNull();
+    const selectionHeading = screen.getByRole("heading", {
+      level: 2,
+      name: "How top 10 selection is done",
+    });
+    expect(selectionHeading).toBeTruthy();
+    expect(selectionHeading.closest("a")).toBeNull();
   });
 
   it("renders h1, list, categories, and 10 placeholder cards when getTopTenForMonth rejects", async () => {

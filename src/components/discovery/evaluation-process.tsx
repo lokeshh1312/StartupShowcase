@@ -190,9 +190,15 @@ function StepBody({
 export function EvaluationProcess() {
   return (
     <section
-      aria-label="Startup evaluation process"
-      className="w-full max-w-[1150px] mx-auto mt-8 sm:mt-10 pt-2"
+      aria-labelledby="top-ten-selection-heading"
+      className="w-full max-w-[1150px] mx-auto mt-10 sm:mt-12 pt-2"
     >
+      <h2
+        id="top-ten-selection-heading"
+        className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white text-center mb-8 sm:mb-10"
+      >
+        How top 10 selection is done
+      </h2>
       <div className="flex flex-col md:flex-row items-center md:items-start justify-center gap-1 md:gap-0">
         {STEPS.map((step, index) => (
           <React.Fragment key={step.number}>

@@ -35,6 +35,13 @@ describe("EvaluationProcess Home Graphic", () => {
   it("renders all 4 steps with exact pill labels and captions, and links only step 1 to /meet-lulu", () => {
     render(<EvaluationProcess />);
 
+    const heading = screen.getByRole("heading", {
+      level: 2,
+      name: "How top 10 selection is done",
+    });
+    expect(heading).toBeTruthy();
+    expect(heading.closest("a")).toBeNull();
+
     expect(screen.getByText("Lulu")).toBeTruthy();
     expect(screen.getByText("AI Screening")).toBeTruthy();
     expect(screen.getByText("Industry Expert")).toBeTruthy();
