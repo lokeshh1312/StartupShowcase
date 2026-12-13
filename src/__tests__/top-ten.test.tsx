@@ -416,17 +416,35 @@ describe("TopTenLeaderboard Component", () => {
     expect(gridContainer?.className).toContain("lg:flex");
     expect(gridContainer?.className).toContain("lg:flex-wrap");
     expect(gridContainer?.className).toContain("lg:justify-center");
+    expect(gridContainer?.className).toContain("lg:[--top10-gap:20px]");
+    expect(gridContainer?.className).toContain("xl:[--top10-gap:28px]");
+    expect(gridContainer?.className).toContain("2xl:[--top10-gap:36px]");
+    expect(gridContainer?.className).toContain("lg:gap-x-[var(--top10-gap)]");
+    expect(gridContainer?.className).toContain("xl:w-[min(calc(100vw-3rem),1680px)]");
     expect(container.querySelector("[class*='lg:grid-flow-col']")).toBeNull();
 
     const cardLinks = container.querySelectorAll("a[href^='/startup/']");
     expect(cardLinks).toHaveLength(10);
     cardLinks.forEach((link) => {
-      expect(link.className).toContain("lg:w-[calc((100%_-_3rem)_/_4)]");
+      expect(link.className).toContain("lg:w-[calc((100%-3*var(--top10-gap))/4)]");
       expect(link.className).toContain("lg:bg-transparent");
       expect(link.className).toContain("lg:border-0");
       expect(link.className).toContain("lg:p-0");
       expect(link.className).toContain("bg-white");
       expect(link.className).toContain("p-3");
+    });
+  });
+
+  it("uses the shared gap variable and /4 width formula on placeholder cards too, leaving phone and tablet classes unchanged", () => {
+    const { container } = render(
+      <TopTenLeaderboard items={[]} month="2026-11-01" />
+    );
+    const placeholders = container.querySelectorAll('[role="group"][aria-label^="Top 10 spot"]');
+    expect(placeholders).toHaveLength(10);
+    placeholders.forEach((card) => {
+      expect(card.className).toContain("lg:w-[calc((100%-3*var(--top10-gap))/4)]");
+      expect(card.querySelector(".sm\\:hidden")).toBeTruthy();
+      expect(card.querySelector(".hidden.sm\\:flex.lg\\:hidden")).toBeTruthy();
     });
   });
 

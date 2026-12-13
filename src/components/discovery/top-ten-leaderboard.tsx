@@ -109,7 +109,7 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
   return (
     <section aria-label="Top 10 startups" className="w-full mt-5">
       {/* Cards Grid */}
-      <div className="grid grid-cols-1 gap-2 lg:flex lg:flex-wrap lg:justify-center lg:gap-x-4 lg:gap-y-8">
+      <div className="grid grid-cols-1 gap-2 lg:flex lg:flex-wrap lg:justify-center lg:[--top10-gap:20px] xl:[--top10-gap:28px] 2xl:[--top10-gap:36px] lg:gap-x-[var(--top10-gap)] lg:gap-y-10 xl:gap-y-12 2xl:gap-y-14 xl:w-[min(calc(100vw-3rem),1680px)] xl:relative xl:left-1/2 xl:-translate-x-1/2">
         {slots.map(({ rank, item }, index) => {
           if (!item) {
             const theme = PLACEHOLDER_THEMES[(rank - 1) % PLACEHOLDER_THEMES.length];
@@ -119,7 +119,7 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                 key={`${month}-placeholder-${rank}`}
                 role="group"
                 aria-label={`Top 10 spot ${rank}: not announced yet`}
-                className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161616] border border-white dark:border-[#161616] p-3 sm:p-4 min-w-0 lg:w-[calc((100%_-_3rem)_/_4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:p-0 lg:rounded-none"
+                className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161616] border border-white dark:border-[#161616] p-3 sm:p-4 min-w-0 lg:w-[calc((100%-3*var(--top10-gap))/4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:p-0 lg:rounded-none"
               >
                 <div aria-hidden="true">
                   {/* Phone Placeholder (< 640px): 2 rows */}
@@ -186,13 +186,13 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
 
                     <div className="flex items-start gap-3 mt-3 min-w-0">
                       <div
-                        className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-base shrink-0 ${theme.logoBg} ${theme.logoText}`}
+                        className={`w-10 h-10 xl:w-11 xl:h-11 rounded-lg xl:rounded-xl flex items-center justify-center font-bold text-base shrink-0 ${theme.logoBg} ${theme.logoText}`}
                       >
                         ?
                       </div>
                       <div className="min-w-0 flex-1 space-y-2 pt-1 min-h-[3.75rem]">
-                        <div className="h-4 w-3/4 rounded-full bg-slate-200 dark:bg-white/15" />
-                        <div className="h-3.5 w-1/2 rounded-full bg-slate-200 dark:bg-white/15" />
+                        <div className="h-4 xl:h-[18px] w-3/4 xl:w-4/5 rounded-full bg-slate-200 dark:bg-white/15" />
+                        <div className="h-3.5 xl:h-4 w-1/2 xl:w-3/5 rounded-full bg-slate-200 dark:bg-white/15" />
                       </div>
                     </div>
                   </div>
@@ -214,7 +214,7 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
               key={`${month}-${item.slug}-${item.rank}`}
               href={`/startup/${item.slug}`}
               aria-label={`Rank ${item.rank}: ${item.name}`}
-              className="group block rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161616] border border-white dark:border-[#161616] hover:bg-slate-50 dark:hover:bg-[#1c1c1c] hover:border-slate-50 dark:hover:border-[#1c1c1c] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 p-3 sm:p-4 min-w-0 lg:w-[calc((100%_-_3rem)_/_4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:hover:bg-transparent lg:dark:hover:bg-transparent lg:hover:border-0 lg:dark:hover:border-0 lg:p-0 lg:rounded-none lg:focus-visible:rounded-2xl lg:focus-visible:ring-offset-2"
+              className="group block rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161616] border border-white dark:border-[#161616] hover:bg-slate-50 dark:hover:bg-[#1c1c1c] hover:border-slate-50 dark:hover:border-[#1c1c1c] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 p-3 sm:p-4 min-w-0 lg:w-[calc((100%-3*var(--top10-gap))/4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:hover:bg-transparent lg:dark:hover:bg-transparent lg:hover:border-0 lg:dark:hover:border-0 lg:p-0 lg:rounded-none lg:focus-visible:rounded-2xl lg:focus-visible:ring-offset-2"
             >
               {/* Phone Layout (< 640px): 2 rows */}
               <div className="sm:hidden space-y-2 min-w-0">
@@ -354,7 +354,7 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                     <FittedImage
                       src={rawImage!}
                       alt={item.name}
-                      sizes="(min-width: 1280px) 276px, 232px"
+                      sizes="(min-width: 1536px) 393px, (min-width: 1280px) 350px, 232px"
                       className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none"
                     />
                   ) : (
@@ -374,11 +374,11 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                     logoType={item.logoType}
                     logoColor={item.logoColor}
                     logoUrl={item.thumbnail || undefined}
-                    className="!w-10 !h-10 !rounded-lg !p-2 text-sm shrink-0"
+                    className="!w-10 !h-10 xl:!w-11 xl:!h-11 !rounded-lg xl:!rounded-xl !p-2 text-sm xl:text-base shrink-0"
                     size="sm"
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-base text-slate-900 dark:text-white line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                    <h3 className="font-semibold text-base 2xl:text-lg text-slate-900 dark:text-white line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                       {item.name}
                     </h3>
                     <p className="text-sm leading-snug text-slate-600 dark:text-slate-400 line-clamp-2 break-words [overflow-wrap:anywhere] min-h-[2.5rem] mt-0.5">
