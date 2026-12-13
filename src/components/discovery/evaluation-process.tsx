@@ -121,7 +121,7 @@ function LedStripArrow({ offset }: { offset: string }) {
       aria-hidden="true"
       data-led-arrow="true"
       style={{ "--arrow-offset": offset } as React.CSSProperties}
-      className="pointer-events-none select-none flex flex-col md:flex-row items-center justify-center gap-[2px] lg:gap-[2px] xl:gap-[3px] my-2 md:my-0 md:mx-2.5 lg:mx-2.5 xl:mx-6 md:mt-[70px] lg:mt-[90px] shrink-0"
+      className="pointer-events-none select-none flex flex-col md:flex-row items-center justify-center gap-[2px] lg:gap-[2px] xl:gap-[3px] my-2 md:my-0 md:mx-2.5 lg:mx-2.5 xl:mx-6 md:mt-[57px] lg:mt-[79px] shrink-0"
     >
       {Array.from({ length: BEAD_COUNT }).map((_, i) => (
         <span
@@ -181,7 +181,7 @@ function StepBody({
 
       {/* Pill label */}
       <span
-        className={`mt-4 inline-flex items-center justify-center rounded-full px-4 py-1 md:px-3 md:py-1 lg:px-4 lg:py-1.5 text-xs md:text-[11px] lg:text-xs font-bold whitespace-nowrap ${step.pillClasses}`}
+        className={`relative z-10 mt-4 inline-flex items-center justify-center rounded-full px-4 py-1 md:px-3 md:py-1 lg:px-4 lg:py-1.5 text-xs md:text-[11px] lg:text-xs font-bold whitespace-nowrap ${step.pillClasses}`}
       >
         {step.pill}
       </span>
