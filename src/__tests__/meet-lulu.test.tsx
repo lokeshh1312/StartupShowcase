@@ -59,6 +59,35 @@ describe("EvaluationProcess Home Graphic", () => {
     expect(screen.getByText("Industry Expert").closest("a")).toBeNull();
     expect(screen.getByText("Due Diligence").closest("a")).toBeNull();
     expect(screen.getByText("Final Result").closest("a")).toBeNull();
+
+    // Tap to meet Lulu chip is present in the DOM for touch devices
+    expect(screen.getByText("Tap to meet Lulu")).toBeTruthy();
+  });
+
+  it("renders 3 aria-hidden LED arrows with at least 10 beads each, and step 1 uses an original SVG without lucide Bot", () => {
+    const { container } = render(<EvaluationProcess />);
+
+    const arrows = container.querySelectorAll('[data-led-arrow="true"]');
+    expect(arrows).toHaveLength(3);
+    for (const arrow of Array.from(arrows)) {
+      expect(arrow.getAttribute("aria-hidden")).toBe("true");
+      const beads = arrow.querySelectorAll('[data-led-bead="true"]');
+      expect(beads.length).toBeGreaterThanOrEqual(10);
+    }
+
+    const step1Link = screen.getByRole("link", {
+      name: "Lulu AI Screening: meet Lulu",
+    });
+    const step1Svg = step1Link.querySelector("svg");
+    expect(step1Svg).toBeTruthy();
+    expect(step1Svg?.getAttribute("aria-hidden")).toBe("true");
+
+    const source = fs.readFileSync(
+      path.join(process.cwd(), "src/components/discovery/evaluation-process.tsx"),
+      "utf8"
+    );
+    expect(source).not.toContain("lucide-react");
+    expect(source).not.toContain("Bot");
   });
 });
 

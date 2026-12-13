@@ -1,13 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import {
-  ArrowDown,
-  ArrowRight,
-  Bot,
-  FileSearch,
-  Megaphone,
-  Users,
-} from "lucide-react";
+  DueDiligenceIllustration,
+  FinalResultIllustration,
+  IndustryExpertIllustration,
+  LuluTechieIllustration,
+} from "./evaluation-illustrations";
 
 interface ProcessStep {
   number: number;
@@ -15,8 +13,11 @@ interface ProcessStep {
   caption: string;
   circleClasses: string;
   pillClasses: string;
-  icon: React.ReactNode;
+  illustration: React.ReactNode;
 }
+
+const BEAD_COUNT = 11;
+const ARROW_OFFSETS = ["0s", "-1.15s", "-2.3s"];
 
 const STEPS: ProcessStep[] = [
   {
@@ -24,62 +25,79 @@ const STEPS: ProcessStep[] = [
     pill: "Lulu",
     caption: "AI Screening",
     circleClasses:
-      "bg-orange-100/90 dark:bg-orange-500/15 border border-orange-200/80 dark:border-orange-500/25",
+      "bg-[radial-gradient(circle_at_35%_30%,#fff5ed,#ffdfc7)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(255,102,0,0.22),rgba(255,102,0,0.08))] ring-1 ring-orange-200/90 dark:ring-orange-400/25 shadow-[0_8px_24px_-6px_rgba(255,102,0,0.22)] dark:shadow-[0_0_28px_-4px_rgba(255,102,0,0.32)] group-hover:shadow-[0_14px_32px_-6px_rgba(255,102,0,0.38)] dark:group-hover:shadow-[0_0_38px_-2px_rgba(255,102,0,0.52)] group-focus-visible:shadow-[0_14px_32px_-6px_rgba(255,102,0,0.38)] dark:group-focus-visible:shadow-[0_0_38px_-2px_rgba(255,102,0,0.52)]",
     pillClasses:
-      "bg-orange-100 dark:bg-orange-500/15 border border-orange-200/80 dark:border-orange-500/25 text-orange-950 dark:text-orange-200",
-    icon: (
-      <Bot
-        className="w-10 h-10 sm:w-8 sm:h-8 lg:w-12 lg:h-12 text-slate-800 dark:text-slate-100"
-        aria-hidden="true"
-      />
-    ),
+      "bg-orange-100 dark:bg-orange-500/15 border border-orange-200/90 dark:border-orange-500/25 text-orange-950 dark:text-orange-200 shadow-xs dark:shadow-none",
+    illustration: <LuluTechieIllustration />,
   },
   {
     number: 2,
     pill: "Industry Expert",
     caption: "Screening Round",
     circleClasses:
-      "bg-sky-100/90 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-500/25",
+      "bg-[radial-gradient(circle_at_35%_30%,#f0f9ff,#cde8fe)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(56,189,248,0.22),rgba(56,189,248,0.08))] ring-1 ring-sky-200/90 dark:ring-sky-400/25 shadow-[0_8px_24px_-6px_rgba(56,189,248,0.20)] dark:shadow-[0_0_28px_-4px_rgba(56,189,248,0.28)]",
     pillClasses:
-      "bg-sky-100 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-500/25 text-sky-950 dark:text-sky-200",
-    icon: (
-      <Users
-        className="w-10 h-10 sm:w-8 sm:h-8 lg:w-12 lg:h-12 text-slate-800 dark:text-slate-100"
-        aria-hidden="true"
-      />
-    ),
+      "bg-sky-100 dark:bg-sky-500/15 border border-sky-200/90 dark:border-sky-500/25 text-sky-950 dark:text-sky-200 shadow-xs dark:shadow-none",
+    illustration: <IndustryExpertIllustration />,
   },
   {
     number: 3,
     pill: "Due Diligence",
     caption: "Verify & Validate",
     circleClasses:
-      "bg-amber-100/90 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/25",
+      "bg-[radial-gradient(circle_at_35%_30%,#fefce8,#fde68a)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(250,204,21,0.20),rgba(250,204,21,0.07))] ring-1 ring-amber-200/90 dark:ring-amber-400/25 shadow-[0_8px_24px_-6px_rgba(245,158,11,0.20)] dark:shadow-[0_0_28px_-4px_rgba(250,204,21,0.24)]",
     pillClasses:
-      "bg-amber-100 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/25 text-amber-950 dark:text-amber-200",
-    icon: (
-      <FileSearch
-        className="w-10 h-10 sm:w-8 sm:h-8 lg:w-12 lg:h-12 text-slate-800 dark:text-slate-100"
-        aria-hidden="true"
-      />
-    ),
+      "bg-amber-100 dark:bg-amber-500/15 border border-amber-200/90 dark:border-amber-500/25 text-amber-950 dark:text-amber-200 shadow-xs dark:shadow-none",
+    illustration: <DueDiligenceIllustration />,
   },
   {
     number: 4,
     pill: "Final Result",
     caption: "Featured on Platform",
     circleClasses:
-      "bg-emerald-100/90 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/25",
+      "bg-[radial-gradient(circle_at_35%_30%,#ecfdf5,#bbf7d0)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(52,211,153,0.22),rgba(52,211,153,0.08))] ring-1 ring-emerald-200/90 dark:ring-emerald-400/25 shadow-[0_8px_24px_-6px_rgba(16,185,129,0.20)] dark:shadow-[0_0_28px_-4px_rgba(52,211,153,0.28)]",
     pillClasses:
-      "bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/25 text-emerald-950 dark:text-emerald-200",
-    icon: (
-      <Megaphone
-        className="w-10 h-10 sm:w-8 sm:h-8 lg:w-12 lg:h-12 text-slate-800 dark:text-slate-100"
-        aria-hidden="true"
-      />
-    ),
+      "bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-200/90 dark:border-emerald-500/25 text-emerald-950 dark:text-emerald-200 shadow-xs dark:shadow-none",
+    illustration: <FinalResultIllustration />,
   },
 ];
+
+function LedStripArrow({ offset }: { offset: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-led-arrow="true"
+      style={{ "--arrow-offset": offset } as React.CSSProperties}
+      className="pointer-events-none select-none flex flex-col md:flex-row items-center justify-center gap-[2px] lg:gap-[2px] xl:gap-[3px] my-2 md:my-0 md:mx-2.5 lg:mx-2.5 xl:mx-6 md:mt-[70px] lg:mt-[90px] shrink-0"
+    >
+      {Array.from({ length: BEAD_COUNT }).map((_, i) => (
+        <span
+          key={i}
+          data-led-bead="true"
+          style={{ "--i": i } as React.CSSProperties}
+          className="led-bead block rounded-full w-1 h-1 md:w-1 md:h-1 lg:w-[7px] lg:h-1 xl:w-2 xl:h-1"
+        />
+      ))}
+      <svg
+        viewBox="0 0 10 12"
+        width="10"
+        height="12"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ "--i": BEAD_COUNT } as React.CSSProperties}
+        className="led-arrowhead shrink-0 rotate-90 md:rotate-0 mt-[1px] md:mt-0 md:ml-[1px]"
+      >
+        <path
+          d="M2 1.5L8 6L2 10.5"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+}
 
 function StepBody({
   step,
@@ -90,34 +108,34 @@ function StepBody({
 }) {
   return (
     <>
-      {/* Overlapping orange number badge */}
+      {/* Overlapping orange gradient number badge */}
       <span
         aria-hidden="true"
-        className="relative z-10 -mb-3.5 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#ff6600] text-white text-xs sm:text-sm font-bold shadow-xs"
+        className="relative z-10 -mb-4 inline-flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-gradient-to-br from-[#ff7b1a] to-[#e65c00] text-white text-xs sm:text-sm font-bold ring-2 ring-white dark:ring-[#0e0d0d] shadow-sm"
       >
         {step.number}
       </span>
 
-      {/* Big tinted circle */}
+      {/* Big tinted circle with radial gradient, inner ring, and outer glow */}
       <div
-        className={`relative flex items-center justify-center w-[120px] h-[120px] sm:w-[100px] sm:h-[100px] lg:w-[150px] lg:h-[150px] rounded-full shadow-2xs ${step.circleClasses} ${
+        className={`relative flex items-center justify-center w-[124px] h-[124px] md:w-[110px] md:h-[110px] lg:w-[152px] lg:h-[152px] rounded-full ${step.circleClasses} ${
           interactive
-            ? "transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-[1.03] group-focus-visible:-translate-y-1 group-focus-visible:scale-[1.03] motion-reduce:transform-none"
+            ? "transition-[transform,box-shadow] duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:-translate-y-1.5 group-focus-visible:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
             : ""
         }`}
       >
-        {step.icon}
+        {step.illustration}
       </div>
 
       {/* Pill label */}
       <span
-        className={`mt-3 inline-flex items-center justify-center rounded-full px-3.5 py-1 sm:px-3 sm:py-0.5 lg:px-4 lg:py-1 text-xs sm:text-[11px] lg:text-xs font-bold whitespace-nowrap ${step.pillClasses}`}
+        className={`mt-3.5 inline-flex items-center justify-center rounded-full px-4 py-1 md:px-3 md:py-1 lg:px-4 lg:py-1.5 text-xs md:text-[11px] lg:text-xs font-bold whitespace-nowrap ${step.pillClasses}`}
       >
         {step.pill}
       </span>
 
       {/* Caption */}
-      <span className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+      <span className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
         {step.caption}
       </span>
     </>
@@ -128,9 +146,9 @@ export function EvaluationProcess() {
   return (
     <section
       aria-label="Startup evaluation process"
-      className="w-full max-w-[1000px] mx-auto mt-8 sm:mt-10 pt-2"
+      className="w-full max-w-[1150px] mx-auto mt-8 sm:mt-10 pt-2"
     >
-      <div className="flex flex-col sm:flex-row items-center sm:items-start justify-center gap-1 sm:gap-2 lg:gap-4">
+      <div className="flex flex-col md:flex-row items-center md:items-start justify-center gap-1 md:gap-0">
         {STEPS.map((step, index) => (
           <React.Fragment key={step.number}>
             {step.number === 1 ? (
@@ -154,16 +172,7 @@ export function EvaluationProcess() {
             )}
 
             {index < STEPS.length - 1 && (
-              <>
-                <ArrowDown
-                  className="sm:hidden w-5 h-5 text-[#ff6600] my-1.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <ArrowRight
-                  className="hidden sm:block w-5 h-5 lg:w-6 lg:h-6 text-[#ff6600] shrink-0 sm:mt-[54px] lg:mt-[78px]"
-                  aria-hidden="true"
-                />
-              </>
+              <LedStripArrow offset={ARROW_OFFSETS[index] ?? "0s"} />
             )}
           </React.Fragment>
         ))}
