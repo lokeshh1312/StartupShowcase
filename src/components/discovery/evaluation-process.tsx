@@ -161,13 +161,6 @@ function StepBody({
 }) {
   return (
     <>
-      {/* Overlapping orange gradient number badge */}
-      <span
-        aria-hidden="true"
-        className="relative z-10 -mb-4 inline-flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-gradient-to-br from-[#ff7b1a] to-[#e65c00] text-white text-xs sm:text-sm font-bold ring-2 ring-white dark:ring-[#0e0d0d] shadow-sm"
-      >
-        {step.number}
-      </span>
 
       {/* Big tinted circle with radial gradient, inner ring, and outer glow */}
       <div
