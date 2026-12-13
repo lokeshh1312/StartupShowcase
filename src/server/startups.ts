@@ -2026,13 +2026,13 @@ export async function getStartupDocumentLinks(
 
   const [pitchDeckUrl, financialProjectionUrl, supportingUrls] = await Promise.all([
     row.pitchDeckPath
-      ? createStartupDocumentSignedUrl(row.pitchDeckPath, `${row.name}-pitch-deck`)
+      ? createStartupDocumentSignedUrl(row.pitchDeckPath, `${row.name}-pitch-deck.${row.pitchDeckPath.split(".").pop()}`)
       : Promise.resolve(null),
     row.financialProjectionPath
       ? createStartupDocumentSignedUrl(
-          row.financialProjectionPath,
-          `${row.name}-financial-projection`
-        )
+        row.financialProjectionPath,
+        `${row.name}-financial-projection.${row.financialProjectionPath.split(".").pop()}`
+      )
       : Promise.resolve(null),
     Promise.all(
       supportingList.map((doc) =>
