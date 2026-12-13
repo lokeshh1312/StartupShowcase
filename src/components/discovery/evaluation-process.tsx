@@ -118,11 +118,10 @@ function StepBody({
 
       {/* Big tinted circle with radial gradient, inner ring, and outer glow */}
       <div
-        className={`relative flex items-center justify-center w-[124px] h-[124px] md:w-[110px] md:h-[110px] lg:w-[152px] lg:h-[152px] rounded-full ${step.circleClasses} ${
-          interactive
-            ? "transition-[transform,box-shadow] duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:-translate-y-1.5 group-focus-visible:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-            : ""
-        }`}
+        className={`relative flex items-center justify-center w-[106px] h-[106px] md:w-[94px] md:h-[94px] lg:w-[130px] lg:h-[130px] rounded-full ${step.circleClasses} ${interactive
+          ? "transition-[transform,box-shadow] duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:-translate-y-1.5 group-focus-visible:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+          : ""
+          }`}
       >
         {step.illustration}
       </div>
