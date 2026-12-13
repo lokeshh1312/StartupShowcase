@@ -19,8 +19,11 @@ import {
   hideComment,
   deleteStartup,
   updateStartup,
+  getStartupDocumentLinks,
+  type StartupDocumentLinksResult,
 } from "@/server/startups";
-import { uploadStartupImage } from "@/server/storage";
+import { uploadStartupImage, uploadStartupDocument } from "@/server/storage";
+import type { DocumentKind } from "@/lib/documents";
 import { verifyTurnstileToken, extractCaptchaToken } from "@/server/captcha";
 import { createStartupSchema, investorRegionSchema } from "@/lib/validation";
 import {
@@ -206,6 +209,114 @@ export async function uploadStartupImageAction(formData: FormData): Promise<
   }
 }
 
+const documentKindSchema = z.enum([
+  "pitch_deck",
+  "financial_projection",
+  "supporting",
+]);
+
+/**
+ * Upload a confidential startup document (pitch deck, financial projection, or supporting doc)
+ * into the private 'startup-documents' bucket (authenticated verified founders/admins only).
+ */
+export async function uploadStartupDocumentAction(formData: FormData): Promise<
+  | { success: false; error: string }
+  | { success: true; path: string; name: string; size: number }
+> {
+  const authData = await getCurrentUserProfile();
+  if (!authData) {
+    return { success: false, error: "unauthenticated" };
+  }
+
+  if (!authData.user.email_confirmed_at) {
+    return { success: false, error: "Please verify your email before uploading documents." };
+  }
+
+  if (authData.profile.role !== "founder" && authData.profile.role !== "admin") {
+    return { success: false, error: "Only founders can upload startup documents." };
+  }
+
+  const parsedKind = documentKindSchema.safeParse(formData.get("kind"));
+  if (!parsedKind.success) {
+    return { success: false, error: "Invalid document category." };
+  }
+
+  const rateLimitKey = `upload-doc:user:${authData.user.id}`;
+  const rateLimitResult = await checkRateLimit(rateLimitKey, 20, 3600);
+  if (!rateLimitResult.allowed) {
+    return {
+      success: false,
+      error: "Upload rate limit exceeded: Maximum 20 document uploads per hour.",
+    };
+  }
+
+  try {
+    const file = formData.get("file");
+    if (!file || !(file instanceof Blob)) {
+      return { success: false, error: "No document file provided." };
+    }
+
+    const originalName =
+      typeof (file as File).name === "string" && (file as File).name.trim()
+        ? (file as File).name
+        : "document";
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const declaredMime = file.type || undefined;
+
+    const result = await uploadStartupDocument(
+      buffer,
+      authData.user.id,
+      parsedKind.data as DocumentKind,
+      originalName,
+      declaredMime
+    );
+
+    return {
+      success: true,
+      path: result.path,
+      name: result.name,
+      size: result.size,
+    };
+  } catch (err: unknown) {
+    return { success: false, error: formatActionError(err) };
+  }
+}
+
+/**
+ * Generate 60-second signed download links for a startup's confidential documents.
+ * Allowed ONLY for the startup's owner or an admin.
+ */
+export async function getStartupDocumentLinksAction(
+  startupId: string
+): Promise<
+  | ({ success: true } & StartupDocumentLinksResult)
+  | { error: string }
+> {
+  const authData = await getCurrentUserProfile();
+  if (!authData) {
+    return { error: "unauthenticated" };
+  }
+
+  const parsedId = z.string().uuid("Invalid startup ID.").safeParse(startupId);
+  if (!parsedId.success) {
+    return { error: "Invalid startup ID." };
+  }
+
+  try {
+    const isAdmin = authData.profile.role === "admin";
+    const links = await getStartupDocumentLinks(
+      parsedId.data,
+      authData.user.id,
+      isAdmin
+    );
+    return { success: true, ...links };
+  } catch (err: unknown) {
+    return { error: formatActionError(err) };
+  }
+}
+
 /**
  * Submit a startup (authenticated verified founders only, protected by CAPTCHA)
  */
@@ -264,6 +375,17 @@ export async function submitStartupAction(rawData: unknown, plan?: unknown) {
 
     const validated = createStartupSchema.parse(rawData);
     const created = await createStartup(validated, user.id);
+    const {
+      sortPriority: _sortPriority,
+      pitchDeckPath: _pitchDeckPath,
+      financialProjectionPath: _financialProjectionPath,
+      supportingDocsJson: _supportingDocsJson,
+      ...publicCreated
+    } = created;
+    void _sortPriority;
+    void _pitchDeckPath;
+    void _financialProjectionPath;
+    void _supportingDocsJson;
 
     // Create or retrieve Razorpay order for this submission
     const orderInfo = await getOrCreateStartupOrder(created.id, user.id, targetPlan);
@@ -277,7 +399,7 @@ export async function submitStartupAction(rawData: unknown, plan?: unknown) {
       revalidatePath("/me/submissions");
       return {
         success: true,
-        startup: created,
+        startup: publicCreated,
         paymentRequired: false,
       };
     }
@@ -285,7 +407,7 @@ export async function submitStartupAction(rawData: unknown, plan?: unknown) {
     revalidatePath("/me/submissions");
     return {
       success: true,
-      startup: created,
+      startup: publicCreated,
       paymentRequired: true,
       order: {
         orderId: orderInfo.orderId,
@@ -494,10 +616,19 @@ export async function updateStartupAction(startupId: string, rawData: unknown) {
   try {
     const isAdmin = authData.profile.role === "admin";
     const updated = await updateStartup(startupId, rawData, authData.user.id, isAdmin);
-    const { sortPriority: _sortPriority, ...publicUpdated } = updated as typeof updated & {
+    const {
+      sortPriority: _sortPriority,
+      pitchDeckPath: _pitchDeckPath,
+      financialProjectionPath: _financialProjectionPath,
+      supportingDocsJson: _supportingDocsJson,
+      ...publicUpdated
+    } = updated as typeof updated & {
       isPinned?: unknown;
     };
     void _sortPriority;
+    void _pitchDeckPath;
+    void _financialProjectionPath;
+    void _supportingDocsJson;
     delete publicUpdated.isPinned;
     revalidatePath("/me/submissions");
     revalidatePath(`/startup/${updated.slug}`);

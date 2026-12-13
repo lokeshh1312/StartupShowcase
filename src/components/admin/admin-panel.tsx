@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, X, ShieldCheck, ExternalLink, Info, Sparkles, CheckCircle2, Globe, Plus, Pencil, Trash2, Pin, Trophy } from "lucide-react";
+import { Check, X, ShieldCheck, ExternalLink, Info, Sparkles, CheckCircle2, Globe, Plus, Pencil, Trash2, Pin, Trophy, FileText } from "lucide-react";
 import {
   moderateStartupAction,
   pinStartupAction,
@@ -10,6 +10,7 @@ import {
   deleteInvestorRegionAction,
   getTopTenAdminDataAction,
   setMonthlyTopStartupsAction,
+  getStartupDocumentLinksAction,
 } from "@/server/actions";
 import { Badge, StageBadge } from "@/components/common/badge";
 import { getCountryName, getShortCountryName, getAvailableCountries, formatMonthLabel } from "@/lib/validation";
@@ -33,6 +34,10 @@ interface AdminStartupItem {
   region?: string | null;
   remoteFirst?: boolean | null;
   websiteUrl?: string | null;
+  linkedinUrl?: string | null;
+  pitchDeckPath?: string | null;
+  financialProjectionPath?: string | null;
+  supportingDocsJson?: Array<{ path: string; name: string; size: number }> | null;
   createdAt: Date;
   status: "pending" | "approved" | "rejected" | "awaiting_payment";
   rejectionReason?: string | null;
@@ -160,6 +165,44 @@ export function AdminPanel({
   const [topTenSaving, setTopTenSaving] = useState<boolean>(false);
   const [topTenError, setTopTenError] = useState<string>("");
   const [topTenSuccess, setTopTenSuccess] = useState<string>("");
+  const [docLoadingKey, setDocLoadingKey] = useState<string | null>(null);
+
+  const handleOpenStartupDocument = async (
+    startupId: string,
+    kind: "pitch_deck" | "financial_projection" | "supporting"
+  ) => {
+    const key = `${startupId}:${kind}`;
+    setDocLoadingKey(key);
+    setError("");
+
+    try {
+      const res = await getStartupDocumentLinksAction(startupId);
+      if ("error" in res) {
+        setError(res.error);
+        return;
+      }
+
+      if (kind === "pitch_deck") {
+        if (res.pitchDeckUrl) {
+          window.open(res.pitchDeckUrl, "_blank", "noopener,noreferrer");
+        }
+      } else if (kind === "financial_projection") {
+        if (res.financialProjectionUrl) {
+          window.open(res.financialProjectionUrl, "_blank", "noopener,noreferrer");
+        }
+      } else {
+        for (const doc of res.supportingDocs) {
+          if (doc.url) {
+            window.open(doc.url, "_blank", "noopener,noreferrer");
+          }
+        }
+      }
+    } catch {
+      setError("Failed to generate document download link.");
+    } finally {
+      setDocLoadingKey(null);
+    }
+  };
 
   useEffect(() => {
     if (activeTab !== "top10") return;
@@ -589,7 +632,86 @@ export function AdminPanel({
                           </a>
                         </>
                       )}
+                      {startup.linkedinUrl && (
+                        <>
+                          <span>•</span>
+                          <a
+                            href={startup.linkedinUrl}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            className="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+                          >
+                            <span>LinkedIn</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </>
+                      )}
                     </div>
+
+                    {(startup.pitchDeckPath ||
+                      startup.financialProjectionPath ||
+                      (Array.isArray(startup.supportingDocsJson) &&
+                        startup.supportingDocsJson.length > 0)) && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {startup.pitchDeckPath && (
+                          <button
+                            type="button"
+                            disabled={docLoadingKey === `${startup.id}:pitch_deck`}
+                            onClick={() =>
+                              handleOpenStartupDocument(startup.id, "pitch_deck")
+                            }
+                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/70 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span>
+                              {docLoadingKey === `${startup.id}:pitch_deck`
+                                ? "Opening..."
+                                : "Pitch Deck"}
+                            </span>
+                          </button>
+                        )}
+                        {startup.financialProjectionPath && (
+                          <button
+                            type="button"
+                            disabled={
+                              docLoadingKey === `${startup.id}:financial_projection`
+                            }
+                            onClick={() =>
+                              handleOpenStartupDocument(
+                                startup.id,
+                                "financial_projection"
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/70 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span>
+                              {docLoadingKey === `${startup.id}:financial_projection`
+                                ? "Opening..."
+                                : "Financial Projection"}
+                            </span>
+                          </button>
+                        )}
+                        {Array.isArray(startup.supportingDocsJson) &&
+                          startup.supportingDocsJson.length > 0 && (
+                            <button
+                              type="button"
+                              disabled={docLoadingKey === `${startup.id}:supporting`}
+                              onClick={() =>
+                                handleOpenStartupDocument(startup.id, "supporting")
+                              }
+                              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/70 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                            >
+                              <FileText className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                              <span>
+                                {docLoadingKey === `${startup.id}:supporting`
+                                  ? "Opening..."
+                                  : `Supporting Documents (${startup.supportingDocsJson.length})`}
+                              </span>
+                            </button>
+                          )}
+                      </div>
+                    )}
 
                     {startup.duplicateWarning && (
                       <div className="p-3 rounded-2xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
@@ -822,9 +944,9 @@ export function AdminPanel({
             approvedItems.map((startup) => (
               <div
                 key={startup.id}
-                className="p-5 rounded-2xl bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 flex items-center justify-between gap-4 backdrop-blur-md shadow-xs"
+                className="p-5 rounded-2xl bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 backdrop-blur-md shadow-xs"
               >
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                       {startup.name}
@@ -858,6 +980,83 @@ export function AdminPanel({
                         {startup.ownerEmail}
                       </a>
                     </p>
+                  )}
+                  {startup.linkedinUrl && (
+                    <p className="text-xs mt-1">
+                      <a
+                        href={startup.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+                      >
+                        <span>LinkedIn</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </p>
+                  )}
+                  {(startup.pitchDeckPath ||
+                    startup.financialProjectionPath ||
+                    (Array.isArray(startup.supportingDocsJson) &&
+                      startup.supportingDocsJson.length > 0)) && (
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      {startup.pitchDeckPath && (
+                        <button
+                          type="button"
+                          disabled={docLoadingKey === `${startup.id}:pitch_deck`}
+                          onClick={() =>
+                            handleOpenStartupDocument(startup.id, "pitch_deck")
+                          }
+                          className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/70 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                          <span>
+                            {docLoadingKey === `${startup.id}:pitch_deck`
+                              ? "Opening..."
+                              : "Pitch Deck"}
+                          </span>
+                        </button>
+                      )}
+                      {startup.financialProjectionPath && (
+                        <button
+                          type="button"
+                          disabled={
+                            docLoadingKey === `${startup.id}:financial_projection`
+                          }
+                          onClick={() =>
+                            handleOpenStartupDocument(
+                              startup.id,
+                              "financial_projection"
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/70 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                          <span>
+                            {docLoadingKey === `${startup.id}:financial_projection`
+                              ? "Opening..."
+                              : "Financial Projection"}
+                          </span>
+                        </button>
+                      )}
+                      {Array.isArray(startup.supportingDocsJson) &&
+                        startup.supportingDocsJson.length > 0 && (
+                          <button
+                            type="button"
+                            disabled={docLoadingKey === `${startup.id}:supporting`}
+                            onClick={() =>
+                              handleOpenStartupDocument(startup.id, "supporting")
+                            }
+                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/70 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span>
+                              {docLoadingKey === `${startup.id}:supporting`
+                                ? "Opening..."
+                                : `Supporting Documents (${startup.supportingDocsJson.length})`}
+                            </span>
+                          </button>
+                        )}
+                    </div>
                   )}
                 </div>
                 <div className="flex items-center gap-4 shrink-0">

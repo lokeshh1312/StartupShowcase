@@ -38,6 +38,7 @@ const mockStartup: FormattedStartup = {
   isSaved: false,
   status: "approved",
   isSample: false,
+  linkedinUrl: "",
   fullStory: "",
   region: "",
   city: "San Francisco",

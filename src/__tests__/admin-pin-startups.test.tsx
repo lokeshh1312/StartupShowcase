@@ -386,6 +386,7 @@ describe("Admin Pin Startups - Ordering, Actions, Privacy & UI", () => {
       month: "2026-10-01",
       monthLabel: "October 2026",
       websiteUrl: "https://novaflow.example.com",
+      linkedinUrl: "",
       logoType: "cpu",
       logoColor: "#2563EB",
       thumbnail: "",

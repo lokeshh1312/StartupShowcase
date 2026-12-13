@@ -5,7 +5,10 @@ import { ShieldAlert, ArrowLeft, Lock, Mail } from "lucide-react";
 import { getCurrentUserProfile } from "@/lib/supabase/server";
 import { getAvailableCountries } from "@/lib/validation";
 import { getContactEmail, getStartupUpdateMailto } from "@/lib/company";
-import { getStartupBySlug } from "@/server/startups";
+import {
+  getStartupBySlug,
+  getAuthorizedStartupDocumentsForEdit,
+} from "@/server/startups";
 import { SubmitStartupForm } from "@/components/startup/submit-form";
 import type { Metadata } from "next";
 
@@ -36,11 +39,18 @@ export default async function SubmitPage({ searchParams }: SubmitPageProps) {
 
   const { edit: editSlug } = await searchParams;
   let editingStartup = undefined;
+  let initialDocuments = undefined;
 
   if (editSlug) {
     const data = await getStartupBySlug(editSlug, user.id);
     if (data?.startup && (data.startup.ownerId === user.id || profile.role === "admin")) {
       editingStartup = data.startup;
+      initialDocuments =
+        (await getAuthorizedStartupDocumentsForEdit(
+          data.startup.id,
+          user.id,
+          profile.role === "admin"
+        )) ?? undefined;
     }
   }
 
@@ -136,6 +146,7 @@ export default async function SubmitPage({ searchParams }: SubmitPageProps) {
             countries={countries}
             userDisplayName={profile.displayName}
             initialStartup={editingStartup}
+            initialDocuments={initialDocuments}
           />
         )}
       </div>

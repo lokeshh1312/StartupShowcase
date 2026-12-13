@@ -33,7 +33,14 @@ import { checkRateLimit, extractClientIp, RATE_LIMIT_MESSAGE } from "@/server/ra
 import { isBotOrPrefetchFromHeaders, computeViewerHash } from "@/server/views";
 import { checkStartupDuplicate, type DuplicateWarning } from "@/server/duplicates";
 import { validateCommentSpam, isDuplicateComment } from "@/server/comments";
-import { deleteStartupImage, validateStartupImageUrl } from "@/server/storage";
+import {
+  deleteStartupImage,
+  validateStartupImageUrl,
+  verifyStartupDocumentExists,
+  createStartupDocumentSignedUrl,
+  deleteStartupDocument,
+} from "@/server/storage";
+import type { SupportingDocItem } from "@/lib/documents";
 import {
   sendSubmissionApprovedEmail,
   sendSubmissionRejectedEmail,
@@ -81,7 +88,10 @@ export async function isUserEmailVerified(userId: string): Promise<boolean> {
   return Boolean(rows[0]?.email_confirmed_at);
 }
 
-export type FormattedStartup = Omit<Startup, "sortPriority"> & {
+export type FormattedStartup = Omit<
+  Startup,
+  "sortPriority" | "pitchDeckPath" | "financialProjectionPath" | "supportingDocsJson"
+> & {
   likes: number;
   views: number;
   isLiked?: boolean;
@@ -131,6 +141,7 @@ export function formatStartupRow(row: Record<string, unknown>): FormattedStartup
     month: String(row.month ?? ""),
     monthLabel: String(row.monthLabel ?? row.month_label ?? ""),
     websiteUrl: String(row.websiteUrl ?? row.website_url ?? ""),
+    linkedinUrl: String(row.linkedinUrl ?? row.linkedin_url ?? ""),
     logoType: String(row.logoType ?? row.logo_type ?? "sprout"),
     logoColor: String(row.logoColor ?? row.logo_color ?? "#2563EB"),
     thumbnail: String(row.thumbnail ?? ""),
@@ -638,6 +649,30 @@ export async function createStartup(
     }
   }
 
+  // Require pitch deck on new submission and verify all document paths belong to userId & exist
+  if (!validated.pitchDeckPath) {
+    throw new Error("Please upload your pitch deck (PDF, PPT or PPTX, max 5 MB).");
+  }
+  const deckExists = await verifyStartupDocumentExists(validated.pitchDeckPath, userId);
+  if (!deckExists) {
+    throw new Error("Invalid or missing pitch deck document. Please upload it again.");
+  }
+  if (validated.financialProjectionPath) {
+    const finExists = await verifyStartupDocumentExists(
+      validated.financialProjectionPath,
+      userId
+    );
+    if (!finExists) {
+      throw new Error("Invalid or missing financial projection document. Please upload it again.");
+    }
+  }
+  for (const doc of validated.supportingDocs) {
+    const docExists = await verifyStartupDocumentExists(doc.path, userId);
+    if (!docExists) {
+      throw new Error(`Invalid or missing supporting document (${doc.name}). Please upload it again.`);
+    }
+  }
+
   // 1. Enforce verified founder
   const isVerified = await isUserEmailVerified(userId);
   if (!isVerified) {
@@ -715,6 +750,10 @@ export async function createStartup(
           month: tempMonth,
           monthLabel: tempMonthLabel,
           websiteUrl: validated.websiteUrl || "",
+          linkedinUrl: validated.linkedinUrl || "",
+          pitchDeckPath: validated.pitchDeckPath,
+          financialProjectionPath: validated.financialProjectionPath || "",
+          supportingDocsJson: validated.supportingDocs,
           logoType: validated.logoType,
           logoColor: validated.logoColor,
           thumbnail: validated.thumbnail || "",
@@ -881,6 +920,9 @@ export async function deleteStartup(
       status: startups.status,
       thumbnail: startups.thumbnail,
       coverImage: startups.coverImage,
+      pitchDeckPath: startups.pitchDeckPath,
+      financialProjectionPath: startups.financialProjectionPath,
+      supportingDocsJson: startups.supportingDocsJson,
     })
     .from(startups)
     .where(eq(startups.id, startupId))
@@ -953,6 +995,19 @@ export async function deleteStartup(
   }
   if (existing.coverImage && existing.coverImage !== existing.thumbnail) {
     deleteStartupImage(existing.coverImage, targetOwnerId, startupId).catch(() => { });
+  }
+  if (existing.pitchDeckPath) {
+    deleteStartupDocument(existing.pitchDeckPath, targetOwnerId).catch(() => { });
+  }
+  if (existing.financialProjectionPath) {
+    deleteStartupDocument(existing.financialProjectionPath, targetOwnerId).catch(() => { });
+  }
+  if (Array.isArray(existing.supportingDocsJson)) {
+    for (const doc of existing.supportingDocsJson) {
+      if (doc?.path) {
+        deleteStartupDocument(doc.path, targetOwnerId).catch(() => { });
+      }
+    }
   }
 
   // Audit log
@@ -1036,6 +1091,72 @@ export async function updateStartup(
     deleteStartupImage(existing.coverImage, targetOwnerId, startupId).catch(() => { });
   }
 
+  // Verify any new/changed document paths belong to targetOwnerId and exist in bucket
+  if (
+    validated.pitchDeckPath !== undefined &&
+    validated.pitchDeckPath !== "" &&
+    validated.pitchDeckPath !== existing.pitchDeckPath
+  ) {
+    const ok = await verifyStartupDocumentExists(validated.pitchDeckPath, targetOwnerId);
+    if (!ok) {
+      throw new Error("Invalid or missing pitch deck document. Please upload it again.");
+    }
+  }
+  if (
+    validated.financialProjectionPath !== undefined &&
+    validated.financialProjectionPath !== "" &&
+    validated.financialProjectionPath !== existing.financialProjectionPath
+  ) {
+    const ok = await verifyStartupDocumentExists(
+      validated.financialProjectionPath,
+      targetOwnerId
+    );
+    if (!ok) {
+      throw new Error("Invalid or missing financial projection document. Please upload it again.");
+    }
+  }
+  const existingSupportPaths = new Set(
+    (Array.isArray(existing.supportingDocsJson) ? existing.supportingDocsJson : []).map(
+      (d) => d.path
+    )
+  );
+  if (validated.supportingDocs !== undefined) {
+    for (const doc of validated.supportingDocs) {
+      if (!existingSupportPaths.has(doc.path)) {
+        const ok = await verifyStartupDocumentExists(doc.path, targetOwnerId);
+        if (!ok) {
+          throw new Error(
+            `Invalid or missing supporting document (${doc.name}). Please upload it again.`
+          );
+        }
+      }
+    }
+  }
+
+  // Best-effort cleanup of replaced or removed documents
+  if (
+    validated.pitchDeckPath !== undefined &&
+    existing.pitchDeckPath &&
+    validated.pitchDeckPath !== existing.pitchDeckPath
+  ) {
+    deleteStartupDocument(existing.pitchDeckPath, targetOwnerId).catch(() => { });
+  }
+  if (
+    validated.financialProjectionPath !== undefined &&
+    existing.financialProjectionPath &&
+    validated.financialProjectionPath !== existing.financialProjectionPath
+  ) {
+    deleteStartupDocument(existing.financialProjectionPath, targetOwnerId).catch(() => { });
+  }
+  if (validated.supportingDocs !== undefined && Array.isArray(existing.supportingDocsJson)) {
+    const nextSupportPaths = new Set(validated.supportingDocs.map((d) => d.path));
+    for (const oldDoc of existing.supportingDocsJson) {
+      if (oldDoc?.path && !nextSupportPaths.has(oldDoc.path)) {
+        deleteStartupDocument(oldDoc.path, targetOwnerId).catch(() => { });
+      }
+    }
+  }
+
   const [updated] = await db
     .update(startups)
     .set({
@@ -1052,6 +1173,14 @@ export async function updateStartup(
       ...(validated.remoteFirst !== undefined ? { remoteFirst: validated.remoteFirst } : {}),
       ...(validated.location ? { location: validated.location } : {}),
       ...(validated.websiteUrl !== undefined ? { websiteUrl: validated.websiteUrl } : {}),
+      ...(validated.linkedinUrl !== undefined ? { linkedinUrl: validated.linkedinUrl } : {}),
+      ...(validated.pitchDeckPath !== undefined ? { pitchDeckPath: validated.pitchDeckPath } : {}),
+      ...(validated.financialProjectionPath !== undefined
+        ? { financialProjectionPath: validated.financialProjectionPath }
+        : {}),
+      ...(validated.supportingDocs !== undefined
+        ? { supportingDocsJson: validated.supportingDocs }
+        : {}),
       ...(validated.logoType ? { logoType: validated.logoType } : {}),
       ...(validated.logoColor ? { logoColor: validated.logoColor } : {}),
       ...(validated.thumbnail !== undefined ? { thumbnail: validated.thumbnail } : {}),
@@ -1851,5 +1980,169 @@ export async function getApprovedNonSampleStats(filters: {
     count: result[0]?.count ?? 0,
     lastModified: result[0]?.lastModified ? new Date(result[0].lastModified) : null,
   };
+}
+
+export interface StartupDocumentLinksResult {
+  pitchDeckUrl: string | null;
+  pitchDeckName: string | null;
+  financialProjectionUrl: string | null;
+  financialProjectionName: string | null;
+  supportingDocs: Array<{ name: string; size: number; url: string | null }>;
+}
+
+/**
+ * Generates 60-second signed download URLs for a startup's confidential documents.
+ * Strictly restricted to the startup's owner or an admin.
+ */
+export async function getStartupDocumentLinks(
+  startupId: string,
+  actorUserId: string,
+  isAdmin: boolean
+): Promise<StartupDocumentLinksResult> {
+  const [row] = await db
+    .select({
+      id: startups.id,
+      ownerId: startups.ownerId,
+      name: startups.name,
+      pitchDeckPath: startups.pitchDeckPath,
+      financialProjectionPath: startups.financialProjectionPath,
+      supportingDocsJson: startups.supportingDocsJson,
+    })
+    .from(startups)
+    .where(eq(startups.id, startupId))
+    .limit(1);
+
+  if (!row) {
+    throw new Error("Startup not found.");
+  }
+
+  if (row.ownerId !== actorUserId && !isAdmin) {
+    throw new Error("Forbidden: Only the startup owner or an admin can access submission documents.");
+  }
+
+  const supportingList = Array.isArray(row.supportingDocsJson)
+    ? (row.supportingDocsJson as SupportingDocItem[])
+    : [];
+
+  const [pitchDeckUrl, financialProjectionUrl, supportingUrls] = await Promise.all([
+    row.pitchDeckPath
+      ? createStartupDocumentSignedUrl(row.pitchDeckPath, `${row.name}-pitch-deck.${row.pitchDeckPath.split(".").pop()}`)
+      : Promise.resolve(null),
+    row.financialProjectionPath
+      ? createStartupDocumentSignedUrl(
+        row.financialProjectionPath,
+        `${row.name}-financial-projection.${row.financialProjectionPath.split(".").pop()}`
+      )
+      : Promise.resolve(null),
+    Promise.all(
+      supportingList.map((doc) =>
+        doc?.path
+          ? createStartupDocumentSignedUrl(doc.path, doc.name)
+          : Promise.resolve(null)
+      )
+    ),
+  ]);
+
+  return {
+    pitchDeckUrl,
+    pitchDeckName: row.pitchDeckPath ? row.pitchDeckPath.split("/").pop() || "pitch-deck" : null,
+    financialProjectionUrl,
+    financialProjectionName: row.financialProjectionPath
+      ? row.financialProjectionPath.split("/").pop() || "financial-projection"
+      : null,
+    supportingDocs: supportingList.map((doc, idx) => ({
+      name: doc.name,
+      size: doc.size,
+      url: supportingUrls[idx] ?? null,
+    })),
+  };
+}
+
+/**
+ * Authorized owner/admin read of document metadata for /submit?edit=<slug>.
+ * Never called on public pages.
+ */
+export async function getAuthorizedStartupDocumentsForEdit(
+  startupId: string,
+  actorUserId: string,
+  isAdmin: boolean
+): Promise<{
+  pitchDeckPath: string;
+  financialProjectionPath: string;
+  supportingDocs: SupportingDocItem[];
+} | null> {
+  const [row] = await db
+    .select({
+      ownerId: startups.ownerId,
+      pitchDeckPath: startups.pitchDeckPath,
+      financialProjectionPath: startups.financialProjectionPath,
+      supportingDocsJson: startups.supportingDocsJson,
+    })
+    .from(startups)
+    .where(eq(startups.id, startupId))
+    .limit(1);
+
+  if (!row || (row.ownerId !== actorUserId && !isAdmin)) {
+    return null;
+  }
+
+  return {
+    pitchDeckPath: row.pitchDeckPath || "",
+    financialProjectionPath: row.financialProjectionPath || "",
+    supportingDocs: Array.isArray(row.supportingDocsJson)
+      ? (row.supportingDocsJson as SupportingDocItem[])
+      : [],
+  };
+}
+
+/**
+ * Fetch safe document summaries (no storage paths) for the owner's /me/submissions page.
+ */
+export async function getMySubmissionsDocuments(
+  userId: string,
+  startupIds: string[]
+): Promise<
+  Record<
+    string,
+    {
+      hasPitchDeck: boolean;
+      hasFinancialProjection: boolean;
+      supportingDocs: Array<{ name: string; size: number }>;
+    }
+  >
+> {
+  if (startupIds.length === 0) return {};
+
+  const rows = await db
+    .select({
+      id: startups.id,
+      pitchDeckPath: startups.pitchDeckPath,
+      financialProjectionPath: startups.financialProjectionPath,
+      supportingDocsJson: startups.supportingDocsJson,
+    })
+    .from(startups)
+    .where(and(eq(startups.ownerId, userId), inArray(startups.id, startupIds)));
+
+  const result: Record<
+    string,
+    {
+      hasPitchDeck: boolean;
+      hasFinancialProjection: boolean;
+      supportingDocs: Array<{ name: string; size: number }>;
+    }
+  > = {};
+
+  for (const row of rows) {
+    const docs = Array.isArray(row.supportingDocsJson)
+      ? (row.supportingDocsJson as SupportingDocItem[])
+      : [];
+    result[row.id] = {
+      hasPitchDeck: Boolean(row.pitchDeckPath),
+      hasFinancialProjection: Boolean(row.financialProjectionPath),
+      supportingDocs: docs.map((d) => ({ name: d.name, size: d.size })),
+    };
+  }
+
+  return result;
 }
 
