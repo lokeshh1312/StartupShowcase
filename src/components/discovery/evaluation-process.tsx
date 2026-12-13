@@ -1,10 +1,10 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   DueDiligenceIllustration,
   FinalResultIllustration,
   IndustryExpertIllustration,
-  LuluTechieIllustration,
 } from "./evaluation-illustrations";
 
 interface ProcessStep {
@@ -19,16 +19,69 @@ interface ProcessStep {
 const BEAD_COUNT = 11;
 const ARROW_OFFSETS = ["0s", "-1.15s", "-2.3s"];
 
+function LuluPhotoAvatar() {
+  return (
+    <>
+      {/* Soft pulsing blurred glow behind the ring */}
+      <span
+        aria-hidden="true"
+        data-lulu-effect="glow"
+        className="pointer-events-none absolute -inset-[11px] rounded-full lulu-conic-gradient lulu-glow blur-[14px]"
+      />
+
+      {/* Rotating 3px masked conic gradient ring outside the circle edge */}
+      <span
+        aria-hidden="true"
+        data-lulu-effect="ring"
+        className="pointer-events-none absolute -inset-[7px] rounded-full p-[3px] lulu-conic-gradient lulu-ring lulu-ring-mask"
+      />
+
+      {/* Two orbiting spark dots (cyan & brand orange) */}
+      <span
+        aria-hidden="true"
+        data-lulu-effect="sparks"
+        className="pointer-events-none absolute -inset-[6px] rounded-full lulu-sparks-orbit"
+      >
+        <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[5px] h-[5px] rounded-full bg-[#22d3ee] shadow-[0_0_8px_2px_rgba(34,211,238,0.9)]" />
+        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[5px] h-[5px] rounded-full bg-[#ff6600] shadow-[0_0_8px_2px_rgba(255,102,0,0.9)]" />
+      </span>
+
+      {/* Clipped photo circle with breathing drift, scan sweep, and subtle flicker */}
+      <span className="relative block w-full h-full rounded-full overflow-hidden bg-slate-900">
+        <Image
+          src="/lulu/lulu-avatar.webp"
+          width={480}
+          height={480}
+          alt=""
+          sizes="(min-width: 1024px) 130px, (min-width: 768px) 94px, 106px"
+          className="w-full h-full rounded-full object-cover object-center lulu-breathe"
+        />
+        <span
+          aria-hidden="true"
+          data-lulu-effect="scan"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+        >
+          <span className="block w-full h-[18%] bg-gradient-to-b from-transparent via-cyan-200/45 to-transparent mix-blend-screen lulu-scan" />
+        </span>
+        <span
+          aria-hidden="true"
+          data-lulu-effect="flicker"
+          className="pointer-events-none absolute inset-0 rounded-full bg-sky-400 mix-blend-screen lulu-flicker"
+        />
+      </span>
+    </>
+  );
+}
+
 const STEPS: ProcessStep[] = [
   {
     number: 1,
     pill: "Lulu",
     caption: "AI Screening",
-    circleClasses:
-      "bg-[radial-gradient(circle_at_35%_30%,#fff5ed,#ffdfc7)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(255,102,0,0.22),rgba(255,102,0,0.08))] ring-1 ring-orange-200/90 dark:ring-orange-400/25 shadow-[0_8px_24px_-6px_rgba(255,102,0,0.22)] dark:shadow-[0_0_28px_-4px_rgba(255,102,0,0.32)] group-hover:shadow-[0_14px_32px_-6px_rgba(255,102,0,0.38)] dark:group-hover:shadow-[0_0_38px_-2px_rgba(255,102,0,0.52)] group-focus-visible:shadow-[0_14px_32px_-6px_rgba(255,102,0,0.38)] dark:group-focus-visible:shadow-[0_0_38px_-2px_rgba(255,102,0,0.52)]",
+    circleClasses: "",
     pillClasses:
       "bg-orange-100 dark:bg-orange-500/15 border border-orange-200/90 dark:border-orange-500/25 text-orange-950 dark:text-orange-200 shadow-xs dark:shadow-none",
-    illustration: <LuluTechieIllustration />,
+    illustration: <LuluPhotoAvatar />,
   },
   {
     number: 2,
@@ -128,7 +181,7 @@ function StepBody({
 
       {/* Pill label */}
       <span
-        className={`mt-3.5 inline-flex items-center justify-center rounded-full px-4 py-1 md:px-3 md:py-1 lg:px-4 lg:py-1.5 text-xs md:text-[11px] lg:text-xs font-bold whitespace-nowrap ${step.pillClasses}`}
+        className={`mt-4 inline-flex items-center justify-center rounded-full px-4 py-1 md:px-3 md:py-1 lg:px-4 lg:py-1.5 text-xs md:text-[11px] lg:text-xs font-bold whitespace-nowrap ${step.pillClasses}`}
       >
         {step.pill}
       </span>

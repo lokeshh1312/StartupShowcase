@@ -64,7 +64,7 @@ describe("EvaluationProcess Home Graphic", () => {
     expect(screen.getByText("Tap to meet Lulu")).toBeTruthy();
   });
 
-  it("renders 3 aria-hidden LED arrows with at least 10 beads each, and step 1 uses an original SVG without lucide Bot", () => {
+  it("renders 3 aria-hidden LED arrows with at least 10 beads each, and step 1 uses the lulu-avatar photo without lucide Bot", () => {
     const { container } = render(<EvaluationProcess />);
 
     const arrows = container.querySelectorAll('[data-led-arrow="true"]');
@@ -78,9 +78,17 @@ describe("EvaluationProcess Home Graphic", () => {
     const step1Link = screen.getByRole("link", {
       name: "Lulu AI Screening: meet Lulu",
     });
-    const step1Svg = step1Link.querySelector("svg");
-    expect(step1Svg).toBeTruthy();
-    expect(step1Svg?.getAttribute("aria-hidden")).toBe("true");
+    const step1Img = step1Link.querySelector("img");
+    expect(step1Img).toBeTruthy();
+    expect(step1Img?.getAttribute("src")).toContain("lulu-avatar");
+    expect(step1Img?.getAttribute("alt")).toBe("");
+
+    // Effect layers (ring, glow, sparks, scan, flicker) are aria-hidden
+    for (const effect of ["glow", "ring", "sparks", "scan", "flicker"]) {
+      const layer = step1Link.querySelector(`[data-lulu-effect="${effect}"]`);
+      expect(layer).toBeTruthy();
+      expect(layer?.getAttribute("aria-hidden")).toBe("true");
+    }
 
     const source = fs.readFileSync(
       path.join(process.cwd(), "src/components/discovery/evaluation-process.tsx"),

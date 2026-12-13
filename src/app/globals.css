@@ -478,3 +478,164 @@
     filter: none;
   }
 }
+
+/* Step 1 Lulu avatar animated lighting & subtle hologram motion */
+@keyframes lulu-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lulu-glow-pulse-light {
+  0% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes lulu-glow-pulse-dark {
+  0% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes lulu-breathe {
+  0% {
+    transform: scale(1) translateY(0px);
+  }
+  100% {
+    transform: scale(1.06) translateY(-2px);
+  }
+}
+
+@keyframes lulu-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.65;
+  }
+  42% {
+    transform: translateY(550%);
+    opacity: 0.65;
+  }
+  50%,
+  100% {
+    transform: translateY(550%);
+    opacity: 0;
+  }
+}
+
+@keyframes lulu-flicker {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.08;
+  }
+  50% {
+    opacity: 0.03;
+  }
+  70% {
+    opacity: 0.12;
+  }
+  85% {
+    opacity: 0.04;
+  }
+}
+
+.lulu-conic-gradient {
+  background: conic-gradient(from 0deg, #22d3ee, #3b82f6, #a855f7, #ff6600, #22d3ee);
+}
+
+.lulu-ring-mask {
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.lulu-ring {
+  will-change: transform;
+  animation: lulu-ring-spin 5s linear infinite;
+}
+
+.lulu-glow {
+  animation:
+    lulu-ring-spin 5s linear infinite,
+    lulu-glow-pulse-light 3s ease-in-out infinite alternate;
+}
+
+.dark .lulu-glow {
+  animation-name: lulu-ring-spin, lulu-glow-pulse-dark;
+}
+
+.lulu-sparks-orbit {
+  animation: lulu-ring-spin 5s linear infinite;
+}
+
+.group:hover .lulu-ring,
+.group:focus-visible .lulu-ring,
+.group:hover .lulu-sparks-orbit,
+.group:focus-visible .lulu-sparks-orbit {
+  animation-duration: 2.5s;
+}
+
+.group:hover .lulu-glow,
+.group:focus-visible .lulu-glow {
+  animation-duration: 2.5s, 2s;
+  filter: blur(15px) saturate(1.2);
+}
+
+.lulu-breathe {
+  will-change: transform;
+  animation: lulu-breathe 6s ease-in-out infinite alternate;
+}
+
+.lulu-scan {
+  animation: lulu-scan 4.5s ease-in-out infinite;
+}
+
+.lulu-flicker {
+  animation: lulu-flicker 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lulu-ring,
+  .lulu-glow,
+  .dark .lulu-glow,
+  .lulu-sparks-orbit,
+  .lulu-breathe,
+  .lulu-scan,
+  .lulu-flicker {
+    animation: none !important;
+  }
+
+  .lulu-breathe {
+    transform: none !important;
+  }
+
+  .lulu-glow {
+    opacity: 0.35;
+  }
+
+  .dark .lulu-glow {
+    opacity: 0.6;
+  }
+
+  .lulu-sparks-orbit,
+  .lulu-scan,
+  .lulu-flicker {
+    opacity: 0 !important;
+  }
+}
