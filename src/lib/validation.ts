@@ -1,6 +1,10 @@
 import { z } from "zod";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
+import {
+  MAX_DOCUMENT_SIZE_BYTES,
+  MAX_SUPPORTING_DOCS,
+} from "@/lib/documents";
 
 countries.registerLocale(enLocale);
 
@@ -50,6 +54,81 @@ export function normalizeUrl(value?: string | null): string {
     return "";
   }
 }
+
+/**
+ * Validates and normalizes a LinkedIn URL (optional).
+ * Must use https:// and host must be linkedin.com or end with .linkedin.com; max 300 chars.
+ */
+export function normalizeLinkedInUrl(value?: string | null): {
+  valid: boolean;
+  value: string;
+  error?: string;
+} {
+  if (!value || typeof value !== "string") {
+    return { valid: true, value: "" };
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return { valid: true, value: "" };
+  }
+  if (trimmed.length > 300) {
+    return {
+      valid: false,
+      value: "",
+      error: "LinkedIn URL must be 300 characters or fewer",
+    };
+  }
+
+  const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
+  const candidate = hasScheme ? trimmed : `https://${trimmed}`;
+
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:") {
+      return {
+        valid: false,
+        value: "",
+        error: "LinkedIn URL must use https://",
+      };
+    }
+    if (url.username || url.password) {
+      return {
+        valid: false,
+        value: "",
+        error: "Invalid LinkedIn URL",
+      };
+    }
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    if (host !== "linkedin.com" && !host.endsWith(".linkedin.com")) {
+      return {
+        valid: false,
+        value: "",
+        error: "LinkedIn URL host must be linkedin.com or a subdomain of linkedin.com",
+      };
+    }
+    const normalized = url.toString();
+    if (normalized.length > 300) {
+      return {
+        valid: false,
+        value: "",
+        error: "LinkedIn URL must be 300 characters or fewer",
+      };
+    }
+    return { valid: true, value: normalized };
+  } catch {
+    return {
+      valid: false,
+      value: "",
+      error: "Enter a valid LinkedIn URL (e.g. https://www.linkedin.com/company/your-startup)",
+    };
+  }
+}
+
+export const supportingDocSchema = z.object({
+  path: z.string().trim().min(1).max(200),
+  name: z.string().trim().min(1).max(120),
+  size: z.number().int().nonnegative().max(MAX_DOCUMENT_SIZE_BYTES),
+});
 
 // Month name map for legacy month string support (e.g., 'oct-2026')
 const MONTH_MAP: Record<string, string> = {
@@ -256,6 +335,25 @@ export const startupBaseSchema = z.object({
     .string()
     .optional()
     .transform((val) => normalizeUrl(val)),
+  linkedinUrl: z
+    .string()
+    .optional()
+    .superRefine((val, ctx) => {
+      const res = normalizeLinkedInUrl(val);
+      if (!res.valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: res.error || "Invalid LinkedIn URL",
+        });
+      }
+    })
+    .transform((val) => normalizeLinkedInUrl(val).value),
+  pitchDeckPath: z.string().trim().max(200).default(""),
+  financialProjectionPath: z.string().trim().max(200).default(""),
+  supportingDocs: z
+    .array(supportingDocSchema)
+    .max(MAX_SUPPORTING_DOCS, `Up to ${MAX_SUPPORTING_DOCS} supporting documents are allowed`)
+    .default([]),
   logoType: z.string().trim().max(40).default("sprout"),
   logoColor: z
     .string()

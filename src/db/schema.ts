@@ -30,6 +30,12 @@ export type FounderInfo = {
   quote?: string;
 };
 
+export type SupportingDocInfo = {
+  path: string;
+  name: string;
+  size: number;
+};
+
 // 1. Profiles Table
 export const profiles = pgTable("profiles", {
   id: uuid("id").primaryKey(),
@@ -78,6 +84,13 @@ export const startups = pgTable(
     month: date("month", { mode: "string" }).notNull(),
     monthLabel: text("month_label").notNull().default(""),
     websiteUrl: text("website_url").notNull().default(""),
+    linkedinUrl: text("linkedin_url").notNull().default(""),
+    pitchDeckPath: text("pitch_deck_path").notNull().default(""),
+    financialProjectionPath: text("financial_projection_path").notNull().default(""),
+    supportingDocsJson: jsonb("supporting_docs_json")
+      .$type<SupportingDocInfo[]>()
+      .notNull()
+      .default([]),
     logoType: text("logo_type").notNull().default("sprout"),
     logoColor: text("logo_color").notNull().default("#2563EB"),
     thumbnail: text("thumbnail").notNull().default(""),

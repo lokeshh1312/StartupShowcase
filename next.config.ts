@@ -54,7 +54,7 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   experimental: {
     serverActions: {
-      bodySizeLimit: "3mb",
+      bodySizeLimit: "6mb",
     },
   },
   async redirects() {

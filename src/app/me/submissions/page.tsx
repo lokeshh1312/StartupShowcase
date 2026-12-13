@@ -3,12 +3,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClipboardList, Plus, ExternalLink, AlertCircle, Info } from "lucide-react";
 import { getCurrentUser } from "@/lib/supabase/server";
-import { getMySubmissions } from "@/server/startups";
+import { getMySubmissions, getMySubmissionsDocuments } from "@/server/startups";
 import { getContactEmail, getStartupUpdateMailto } from "@/lib/company";
 import { Badge, StageBadge } from "@/components/common/badge";
 import { formatMoney } from "@/lib/money";
 import { getPlan, DEFAULT_PLAN } from "@/lib/plans";
 import { SubmissionActions } from "./submission-actions";
+import { SubmissionDocuments } from "./submission-documents";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -47,6 +48,10 @@ export default async function MySubmissionsPage() {
   }
 
   const submissionsResult = await getMySubmissions(user.id, 1, 50);
+  const docsByStartupId = await getMySubmissionsDocuments(
+    user.id,
+    submissionsResult.items.map((s) => s.id)
+  );
   const contactEmail = getContactEmail();
   const hasApprovedStartup = submissionsResult.items.some(
     (startup) => startup.status === "approved"
@@ -222,6 +227,17 @@ export default async function MySubmissionsPage() {
                           This submission was not approved for the public leaderboard at this time.
                         </span>
                       </div>
+                    )}
+
+                    {docsByStartupId[startup.id] && (
+                      <SubmissionDocuments
+                        startupId={startup.id}
+                        hasPitchDeck={docsByStartupId[startup.id].hasPitchDeck}
+                        hasFinancialProjection={
+                          docsByStartupId[startup.id].hasFinancialProjection
+                        }
+                        supportingDocs={docsByStartupId[startup.id].supportingDocs}
+                      />
                     )}
                   </div>
 

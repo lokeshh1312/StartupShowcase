@@ -96,6 +96,8 @@ describe("Live listing locked UX - /submit and /me/submissions", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     delete process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+    vi.spyOn(startupServer, "getAuthorizedStartupDocumentsForEdit").mockResolvedValue(null);
+    vi.spyOn(startupServer, "getMySubmissionsDocuments").mockResolvedValue({});
   });
 
   afterEach(() => {

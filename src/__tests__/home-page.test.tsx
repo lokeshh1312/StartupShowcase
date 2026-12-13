@@ -68,6 +68,7 @@ function createMockStartup(index: number): FormattedStartup & { rank: number; vo
     month: "2026-11-01",
     monthLabel: "November 2026",
     websiteUrl: "",
+    linkedinUrl: "",
     logoType: "upload",
     logoColor: "#2563EB",
     thumbnail: `/startups/startup-${rank}-logo.png`,

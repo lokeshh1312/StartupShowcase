@@ -4,6 +4,13 @@ import { eq, or, and, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { startups } from "@/db/schema";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  MAX_USER_DOCUMENTS,
+  sanitizeDocumentName,
+  validateDocumentBuffer,
+  type DocumentKind,
+  type SupportingDocItem,
+} from "@/lib/documents";
 
 export const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
@@ -360,6 +367,215 @@ export async function deleteStartupImage(
     return true;
   } catch (err: unknown) {
     console.warn("[Storage Delete Exception]:", err);
+    return false;
+  }
+}
+
+const DOCUMENTS_BUCKET = "startup-documents";
+const SAFE_DOC_PATH_REGEX =
+  /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|ppt|pptx|xls|xlsx|doc|docx|png|jpe?g)$/i;
+
+/**
+ * Validates that a document storage path belongs strictly to `expectedOwnerId`
+ * and contains no directory traversal.
+ */
+export function isValidDocumentPathForUser(
+  docPath: string | null | undefined,
+  expectedOwnerId: string
+): boolean {
+  if (!docPath || !expectedOwnerId) return false;
+  const trimmed = docPath.trim();
+  if (
+    !trimmed ||
+    trimmed.startsWith("/") ||
+    trimmed.includes("..") ||
+    trimmed.includes("\\") ||
+    trimmed.toLowerCase().includes("%2e") ||
+    trimmed.toLowerCase().includes("%2f") ||
+    trimmed.toLowerCase().includes("%5c")
+  ) {
+    return false;
+  }
+  if (!trimmed.startsWith(`${expectedOwnerId}/`)) {
+    return false;
+  }
+  return SAFE_DOC_PATH_REGEX.test(trimmed);
+}
+
+/**
+ * Uploads a validated confidential startup document to the private 'startup-documents' bucket.
+ */
+export async function uploadStartupDocument(
+  buffer: Buffer | Uint8Array,
+  userId: string,
+  kind: DocumentKind,
+  originalName: string,
+  declaredMime?: string
+): Promise<SupportingDocItem> {
+  const validation = validateDocumentBuffer(
+    kind,
+    originalName,
+    buffer,
+    declaredMime
+  );
+  if (!validation.valid || !validation.ext || !validation.mime) {
+    throw new Error(validation.error || "Document validation failed.");
+  }
+
+  const objectPath = `${userId}/${randomUUID()}.${validation.ext}`;
+  const sanitizedName = sanitizeDocumentName(originalName);
+  const admin = getStorageAdmin();
+
+  if (!admin) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Missing required production environment variable: SUPABASE_SERVICE_ROLE_KEY"
+      );
+    }
+    return {
+      path: objectPath,
+      name: sanitizedName,
+      size: buffer.length,
+    };
+  }
+
+  // Enforce max 30 objects per user in the private bucket
+  const { data: existingObjects, error: listError } = await admin.storage
+    .from(DOCUMENTS_BUCKET)
+    .list(userId, { limit: MAX_USER_DOCUMENTS + 1 });
+
+  if (listError) {
+    console.error("[Document List Error]:", listError);
+    throw new Error("Could not verify document storage quota.");
+  }
+
+  if ((existingObjects?.length ?? 0) >= MAX_USER_DOCUMENTS) {
+    throw new Error(
+      `Document storage limit reached (maximum ${MAX_USER_DOCUMENTS} files per account).`
+    );
+  }
+
+  const { error } = await admin.storage
+    .from(DOCUMENTS_BUCKET)
+    .upload(objectPath, buffer, {
+      contentType: validation.mime,
+      upsert: false,
+    });
+
+  if (error) {
+    console.error("[Document Upload Error]:", error);
+    throw new Error(`Failed to upload document: ${error.message}`);
+  }
+
+  return {
+    path: objectPath,
+    name: sanitizedName,
+    size: buffer.length,
+  };
+}
+
+/**
+ * Verifies that a document path belongs to `expectedOwnerId` and exists in the private bucket.
+ */
+export async function verifyStartupDocumentExists(
+  docPath: string,
+  expectedOwnerId: string
+): Promise<boolean> {
+  if (!isValidDocumentPathForUser(docPath, expectedOwnerId)) {
+    return false;
+  }
+
+  const admin = getStorageAdmin();
+  if (!admin) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Missing required production environment variable: SUPABASE_SERVICE_ROLE_KEY"
+      );
+    }
+    return true;
+  }
+
+  const [folder, fileName] = docPath.split("/");
+  if (!folder || !fileName) return false;
+
+  const { data, error } = await admin.storage
+    .from(DOCUMENTS_BUCKET)
+    .list(folder, { limit: 100, search: fileName });
+
+  if (error || !data) {
+    return false;
+  }
+
+  return data.some((item) => item.name === fileName);
+}
+
+/**
+ * Generates a 60-second signed download URL for a confidential document in 'startup-documents'.
+ */
+export async function createStartupDocumentSignedUrl(
+  docPath: string,
+  downloadName?: string
+): Promise<string | null> {
+  if (!docPath) return null;
+
+  const admin = getStorageAdmin();
+  if (!admin) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Missing required production environment variable: SUPABASE_SERVICE_ROLE_KEY"
+      );
+    }
+    return `/storage-mock-doc/${docPath}`;
+  }
+
+  const { data, error } = await admin.storage
+    .from(DOCUMENTS_BUCKET)
+    .createSignedUrl(docPath, 60, {
+      download: downloadName ? sanitizeDocumentName(downloadName) : true,
+    });
+
+  if (error || !data?.signedUrl) {
+    console.warn("[Document Signed URL Error]:", error?.message);
+    return null;
+  }
+
+  return data.signedUrl;
+}
+
+/**
+ * Best-effort deletion of a confidential document from 'startup-documents'.
+ */
+export async function deleteStartupDocument(
+  docPath: string | null | undefined,
+  expectedOwnerId?: string
+): Promise<boolean> {
+  if (!docPath) return false;
+  const trimmed = docPath.trim();
+  if (expectedOwnerId && !isValidDocumentPathForUser(trimmed, expectedOwnerId)) {
+    return false;
+  }
+
+  const admin = getStorageAdmin();
+  if (!admin) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Missing required production environment variable: SUPABASE_SERVICE_ROLE_KEY"
+      );
+    }
+    return true;
+  }
+
+  try {
+    const { error } = await admin.storage
+      .from(DOCUMENTS_BUCKET)
+      .remove([trimmed]);
+    if (error) {
+      console.warn("[Document Delete Warning]:", error.message);
+      return false;
+    }
+    return true;
+  } catch (err: unknown) {
+    console.warn("[Document Delete Exception]:", err);
     return false;
   }
 }

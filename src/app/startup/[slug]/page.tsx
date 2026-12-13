@@ -194,7 +194,7 @@ export default async function StartupDetailPage({ params }: StartupPageProps) {
               </div>
 
               {/* Action buttons */}
-              <div className="flex items-center gap-3 w-full sm:w-auto">
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <div className="shrink-0 flex items-center">
                   <VoteButton
                     startupId={startup.id}
@@ -213,6 +213,18 @@ export default async function StartupDetailPage({ params }: StartupPageProps) {
                     className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white dark:text-[#0e0d0d] text-xs font-medium transition-all shadow-xs cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
                   >
                     <span>Visit Website</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+
+                {startup.linkedinUrl && (
+                  <a
+                    href={startup.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-medium transition-all shadow-2xs cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                  >
+                    <span>LinkedIn</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}

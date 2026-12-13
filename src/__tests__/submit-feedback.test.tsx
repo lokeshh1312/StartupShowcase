@@ -164,7 +164,16 @@ describe("SubmitStartupForm feedback & error handling", () => {
       new Error("Network connection dropped")
     );
 
-    render(<SubmitStartupForm countries={dummyCountries} />);
+    render(
+      <SubmitStartupForm
+        countries={dummyCountries}
+        initialDocuments={{
+          pitchDeckPath: "11111111-1111-4111-8111-111111111111/deck.pdf",
+          financialProjectionPath: "",
+          supportingDocs: [],
+        }}
+      />
+    );
 
     fillForm();
 
@@ -185,7 +194,16 @@ describe("SubmitStartupForm feedback & error handling", () => {
       {} as unknown as Awaited<ReturnType<typeof actions.submitStartupAction>>
     );
 
-    render(<SubmitStartupForm countries={dummyCountries} />);
+    render(
+      <SubmitStartupForm
+        countries={dummyCountries}
+        initialDocuments={{
+          pitchDeckPath: "11111111-1111-4111-8111-111111111111/deck.pdf",
+          financialProjectionPath: "",
+          supportingDocs: [],
+        }}
+      />
+    );
 
     fillForm();
 
@@ -219,7 +237,16 @@ describe("SubmitStartupForm feedback & error handling", () => {
     // openRazorpayCheckout returns false (e.g. ad blocker)
     vi.spyOn(razorpayClient, "openRazorpayCheckout").mockResolvedValue(false);
 
-    render(<SubmitStartupForm countries={dummyCountries} />);
+    render(
+      <SubmitStartupForm
+        countries={dummyCountries}
+        initialDocuments={{
+          pitchDeckPath: "11111111-1111-4111-8111-111111111111/deck.pdf",
+          financialProjectionPath: "",
+          supportingDocs: [],
+        }}
+      />
+    );
 
     fillForm();
 
