@@ -11,12 +11,14 @@ const {
   mockStorageList,
   mockCreateSignedUrl,
   mockDbSelectQueue,
+  mockDbInsertReturning,
   mockDbUpdateReturning,
 } = vi.hoisted(() => ({
   mockGetCurrentUserProfile: vi.fn(),
   mockStorageList: vi.fn(),
   mockCreateSignedUrl: vi.fn(),
   mockDbSelectQueue: [] as unknown[][],
+  mockDbInsertReturning: vi.fn(),
   mockDbUpdateReturning: vi.fn(),
 }));
 
@@ -82,6 +84,11 @@ vi.mock("@/db", () => {
     db: {
       select: () => makeSelectChain(mockDbSelectQueue),
       execute: vi.fn().mockResolvedValue([{ email_confirmed_at: "2026-01-01" }]),
+      insert: () => ({
+        values: () => ({
+          returning: mockDbInsertReturning,
+        }),
+      }),
       update: () => ({
         set: () => ({
           where: () => ({
@@ -203,19 +210,30 @@ describe("Server Document Path Ownership, Create/Update Rules & Confidentiality"
     expect(isValidDocumentPathForUser(`../${userId}/${docFileUuid}.pdf`, userId)).toBe(false);
   });
 
-  it("requires pitchDeckPath on createStartup, but allows updateStartup on legacy startups without a deck", async () => {
-    await expect(
-      createStartup(
-        {
-          name: "New Co",
-          description: "Valid startup description here.",
-          category: "FinTech",
-          stage: "MVP",
-          countryCode: "US",
-        },
-        userId
-      )
-    ).rejects.toThrow(/pitch deck/i);
+  it("allows createStartup without pitchDeckPath, but still rejects invalid or unowned pitchDeckPath", async () => {
+    mockDbSelectQueue.push([{ count: 0 }], [{ count: 0 }]);
+    mockDbInsertReturning.mockResolvedValue([
+      {
+        id: startupId,
+        slug: "new-co",
+        name: "New Co",
+        status: "awaiting_payment",
+        pitchDeckPath: "",
+      },
+    ]);
+
+    const created = await createStartup(
+      {
+        name: "New Co",
+        description: "Valid startup description here.",
+        category: "FinTech",
+        stage: "MVP",
+        countryCode: "US",
+        pitchDeckPath: "",
+      },
+      userId
+    );
+    expect(created).toMatchObject({ id: startupId, pitchDeckPath: "" });
 
     // Reject path belonging to another user on createStartup
     await expect(
@@ -227,6 +245,22 @@ describe("Server Document Path Ownership, Create/Update Rules & Confidentiality"
           stage: "MVP",
           countryCode: "US",
           pitchDeckPath: `${otherUserId}/${docFileUuid}.pdf`,
+        },
+        userId
+      )
+    ).rejects.toThrow(/Invalid or missing pitch deck/i);
+
+    // Reject non-existent file in user's folder on createStartup
+    mockStorageList.mockResolvedValueOnce({ data: [], error: null });
+    await expect(
+      createStartup(
+        {
+          name: "New Co",
+          description: "Valid startup description here.",
+          category: "FinTech",
+          stage: "MVP",
+          countryCode: "US",
+          pitchDeckPath: `${userId}/${docFileUuid}.pdf`,
         },
         userId
       )
@@ -361,7 +395,9 @@ describe("SubmitStartupForm - Document Fields & Info Popover", () => {
     render(<SubmitStartupForm countries={[{ code: "US", name: "United States" }]} />);
 
     expect(screen.getByLabelText("LinkedIn URL (optional)")).toBeTruthy();
-    expect(screen.getAllByText(/Pitch Deck/i).length).toBeGreaterThan(0);
+    const pitchDeckLabel = screen.getByText("Pitch Deck (optional)");
+    expect(pitchDeckLabel).toBeTruthy();
+    expect(pitchDeckLabel.querySelector(".text-red-500")).toBeNull();
     expect(screen.getByText(/Financial Projection \(optional\)/i)).toBeTruthy();
     expect(screen.getByText(/Supporting Documents \(optional\)/i)).toBeTruthy();
     expect(
@@ -390,5 +426,19 @@ describe("SubmitStartupForm - Document Fields & Info Popover", () => {
     expect(infoBtn.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(infoBtn);
     expect(infoBtn.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("opens the plan picker without a pitch deck uploaded", () => {
+    const reportValiditySpy = vi
+      .spyOn(HTMLFormElement.prototype, "reportValidity")
+      .mockReturnValue(true);
+
+    render(<SubmitStartupForm countries={[{ code: "US", name: "United States" }]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Pay & Choose Plan/i }));
+    expect(screen.queryByText(/Please upload your pitch deck/i)).toBeNull();
+    expect(screen.getByRole("heading", { name: /Choose Your Listing Plan/i })).toBeTruthy();
+
+    reportValiditySpy.mockRestore();
   });
 });
