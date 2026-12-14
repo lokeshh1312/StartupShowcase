@@ -494,12 +494,6 @@ export function SubmitStartupForm({
       const isValid = formRef.current.reportValidity();
       if (!isValid) return;
     }
-    if (!isEditing && !pitchDeckPath) {
-      const msg = "Please upload your pitch deck (PDF, PPT or PPTX, max 5 MB).";
-      setPitchDeckError(msg);
-      setError(msg);
-      return;
-    }
     setIsPlanPickerOpen(true);
   };
 
@@ -992,7 +986,7 @@ export function SubmitStartupForm({
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Pitch Deck {!isEditing && <span className="text-red-500">*</span>}
+                  Pitch Deck (optional)
                 </label>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   PDF, PPT, PPTX · Max 5 MB

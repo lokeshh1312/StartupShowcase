@@ -649,13 +649,12 @@ export async function createStartup(
     }
   }
 
-  // Require pitch deck on new submission and verify all document paths belong to userId & exist
-  if (!validated.pitchDeckPath) {
-    throw new Error("Please upload your pitch deck (PDF, PPT or PPTX, max 5 MB).");
-  }
-  const deckExists = await verifyStartupDocumentExists(validated.pitchDeckPath, userId);
-  if (!deckExists) {
-    throw new Error("Invalid or missing pitch deck document. Please upload it again.");
+  // Pitch deck is optional; verify all provided document paths belong to userId & exist
+  if (validated.pitchDeckPath) {
+    const deckExists = await verifyStartupDocumentExists(validated.pitchDeckPath, userId);
+    if (!deckExists) {
+      throw new Error("Invalid or missing pitch deck document. Please upload it again.");
+    }
   }
   if (validated.financialProjectionPath) {
     const finExists = await verifyStartupDocumentExists(
