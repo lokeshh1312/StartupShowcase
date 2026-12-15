@@ -19,43 +19,62 @@ interface ProcessStep {
 const BEAD_COUNT = 11;
 const ARROW_OFFSETS = ["0s", "-1.15s", "-2.3s"];
 
+function WavingHandSticker() {
+  return (
+    <span
+      aria-hidden="true"
+      data-lulu-effect="wave-hand"
+      className="pointer-events-none absolute -right-[6px] -bottom-[2px] z-10 w-[34%] h-[34%] lulu-hand-wrap"
+    >
+      <svg
+        viewBox="0 0 48 48"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-full h-full lulu-hand-wave drop-shadow-sm"
+        aria-hidden="true"
+      >
+        {/* Raised open hand (warm skin tone with rounded dark outline) */}
+        <path
+          d="M16 25V12.5C16 11.1 17.1 10 18.5 10C19.9 10 21 11.1 21 12.5V21.5M21 21.5V9.5C21 8.1 22.1 7 23.5 7C24.9 7 26 8.1 26 9.5V21.5M26 21.5V11C26 9.6 27.1 8.5 28.5 8.5C29.9 8.5 31 9.6 31 11V22.5M31 22.5V15.5C31 14.1 32.1 13 33.5 13C34.9 13 36 14.1 36 15.5V27.5C36 33.8 31.2 38.5 24.8 38.5C19.8 38.5 16.5 36.2 14.3 32.8L10.6 26.8C9.8 25.5 10.2 23.8 11.5 23C12.7 22.2 14.3 22.6 15.1 23.8L16 25Z"
+          fill="#FBD3B4"
+          stroke="#1E293B"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {/* Short sleeve cuff in brand orange */}
+        <rect
+          x="16"
+          y="36"
+          width="17"
+          height="7.5"
+          rx="3.5"
+          fill="#FF6600"
+          stroke="#1E293B"
+          strokeWidth="2.4"
+        />
+      </svg>
+    </span>
+  );
+}
+
 function LuluPhotoAvatar() {
   return (
     <>
-      {/* Soft pulsing blurred glow behind the ring */}
-      <span
-        aria-hidden="true"
-        data-lulu-effect="glow"
-        className="pointer-events-none absolute -inset-[11px] rounded-full lulu-conic-gradient lulu-glow blur-[14px]"
-      />
-
-      {/* Rotating 3px masked conic gradient ring outside the circle edge */}
-      <span
-        aria-hidden="true"
-        data-lulu-effect="ring"
-        className="pointer-events-none absolute -inset-[7px] rounded-full p-[3px] lulu-conic-gradient lulu-ring lulu-ring-mask"
-      />
-
-      {/* Two orbiting spark dots (cyan & brand orange) */}
-      <span
-        aria-hidden="true"
-        data-lulu-effect="sparks"
-        className="pointer-events-none absolute -inset-[6px] rounded-full lulu-sparks-orbit"
-      >
-        <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[5px] h-[5px] rounded-full bg-[#22d3ee] shadow-[0_0_8px_2px_rgba(34,211,238,0.9)]" />
-        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[5px] h-[5px] rounded-full bg-[#ff6600] shadow-[0_0_8px_2px_rgba(255,102,0,0.9)]" />
-      </span>
-
-      {/* Clipped photo circle with breathing drift, scan sweep, and subtle flicker */}
-      <span className="relative block w-full h-full rounded-full overflow-hidden bg-slate-900">
-        <Image
-          src="/lulu/lulu-avatar.webp"
-          width={480}
-          height={480}
-          alt=""
-          sizes="(min-width: 1024px) 130px, (min-width: 768px) 94px, 106px"
-          className="w-full h-full rounded-full object-cover object-center lulu-breathe"
-        />
+      {/* Clipped photo circle with greeting nod, idle head sway, breathing drift, scan sweep, and subtle flicker */}
+      <span className="relative block w-full h-full rounded-full overflow-hidden">
+        <span className="block w-full h-full lulu-greet">
+          <span className="block w-full h-full lulu-sway">
+            <Image
+              src="/lulu/lulu-avatar.webp"
+              width={480}
+              height={480}
+              alt=""
+              sizes="(min-width: 1024px) 130px, (min-width: 768px) 94px, 106px"
+              className="w-full h-full rounded-full object-cover object-center lulu-breathe"
+            />
+          </span>
+        </span>
         <span
           aria-hidden="true"
           data-lulu-effect="scan"
@@ -69,6 +88,9 @@ function LuluPhotoAvatar() {
           className="pointer-events-none absolute inset-0 rounded-full bg-sky-400 mix-blend-screen lulu-flicker"
         />
       </span>
+
+      {/* Waving hand sticker on hover / focus / press */}
+      <WavingHandSticker />
     </>
   );
 }
@@ -78,7 +100,8 @@ const STEPS: ProcessStep[] = [
     number: 1,
     pill: "Lulu",
     caption: "AI Screening",
-    circleClasses: "",
+    circleClasses:
+      "bg-[radial-gradient(circle_at_35%_30%,#fff5ed,#ffdfc7)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(255,102,0,0.22),rgba(255,102,0,0.08))] ring-1 ring-orange-200/90 dark:ring-orange-400/25 shadow-[0_8px_24px_-6px_rgba(255,102,0,0.22)] dark:shadow-[0_0_28px_-4px_rgba(255,102,0,0.32)]",
     pillClasses:
       "bg-orange-100 dark:bg-orange-500/15 border border-orange-200/90 dark:border-orange-500/25 text-orange-950 dark:text-orange-200 shadow-xs dark:shadow-none",
     illustration: <LuluPhotoAvatar />,

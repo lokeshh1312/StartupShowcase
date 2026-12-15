@@ -90,12 +90,30 @@ describe("EvaluationProcess Home Graphic", () => {
     expect(step1Img?.getAttribute("src")).toContain("lulu-avatar");
     expect(step1Img?.getAttribute("alt")).toBe("");
 
-    // Effect layers (ring, glow, sparks, scan, flicker) are aria-hidden
-    for (const effect of ["glow", "ring", "sparks", "scan", "flicker"]) {
+    // No ring, glow, or sparks elements or classes in the DOM
+    expect(container.querySelector(".lulu-ring")).toBeNull();
+    expect(container.querySelector(".lulu-glow")).toBeNull();
+    expect(container.querySelector(".lulu-sparks-orbit")).toBeNull();
+    expect(step1Link.querySelector('[data-lulu-effect="glow"]')).toBeNull();
+    expect(step1Link.querySelector('[data-lulu-effect="ring"]')).toBeNull();
+    expect(step1Link.querySelector('[data-lulu-effect="sparks"]')).toBeNull();
+
+    // Scan and flicker layers are aria-hidden
+    for (const effect of ["scan", "flicker"]) {
       const layer = step1Link.querySelector(`[data-lulu-effect="${effect}"]`);
       expect(layer).toBeTruthy();
       expect(layer?.getAttribute("aria-hidden")).toBe("true");
     }
+
+    // Waving hand SVG exists inside step 1 link, is aria-hidden, and not a separate link or button
+    const waveWrap = step1Link.querySelector('[data-lulu-effect="wave-hand"]');
+    expect(waveWrap).toBeTruthy();
+    expect(waveWrap?.getAttribute("aria-hidden")).toBe("true");
+    const waveSvg = waveWrap?.querySelector("svg");
+    expect(waveSvg).toBeTruthy();
+    expect(waveSvg?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
 
     const source = fs.readFileSync(
       path.join(process.cwd(), "src/components/discovery/evaluation-process.tsx"),
