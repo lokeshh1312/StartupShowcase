@@ -133,8 +133,8 @@ describe("AdminPanel Component - Approved Tab & Moderation", () => {
     const startupWithUpgrade = {
       ...dummyApprovedStartup,
       plan: "investor_connect" as const,
-      paymentAmountCents: 900,
-      upgradePaidCents: 19000,
+      paymentAmountCents: 1100,
+      upgradePaidCents: 18800,
     };
 
     render(
@@ -151,7 +151,7 @@ describe("AdminPanel Component - Approved Tab & Moderation", () => {
 
     // Check that Paid line includes the upgrade amount
     expect(
-      screen.getByText(/Paid:.*\$9\.00.*\(Investor Connect\).*\+ Upgrade \$190\.00/i)
+      screen.getByText(/Paid:.*\$11\.00.*\(Investor Connect\).*\+ Upgrade \$188\.00/i)
     ).toBeDefined();
 
     // Click Reject / Unpublish

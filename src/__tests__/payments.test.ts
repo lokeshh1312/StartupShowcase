@@ -50,7 +50,7 @@ vi.mock("next/cache", () => ({
 describe("Payments - Pricing Plans Constants and Helpers", () => {
   it("defines exact three listing plans with fixed USD cent prices", () => {
     expect(PLAN_KEYS).toEqual(["basic", "investor_connect", "investor_ready"]);
-    expect(PLANS.basic.priceCents).toBe(900); // $9
+    expect(PLANS.basic.priceCents).toBe(1100); // $11
     expect(PLANS.investor_connect.priceCents).toBe(19900); // $199
     expect(PLANS.investor_ready.priceCents).toBe(99900); // $999
   });
@@ -89,7 +89,7 @@ describe("Payments - Pricing Plans Constants and Helpers", () => {
   });
 
   it("formatPlanPrice formats plan price in USD", () => {
-    expect(formatPlanPrice(PLANS.basic)).toBe("$9");
+    expect(formatPlanPrice(PLANS.basic)).toBe("$11");
     expect(formatPlanPrice(PLANS.investor_connect)).toBe("$199");
     expect(formatPlanPrice(PLANS.investor_ready)).toBe("$999");
   });
@@ -1293,7 +1293,7 @@ describe("Payments - Order Reuse, Replacement, and Failed Row Transitions", () =
         id: "pay_row_1",
         startupId: "startup_test_1",
         userId: "user_test_1",
-        amountCents: 900,
+        amountCents: 1100,
         amountRefundedCents: 0,
         currency: "USD",
         plan: "basic",
@@ -1430,7 +1430,7 @@ describe("Payments - Order Reuse, Replacement, and Failed Row Transitions", () =
   it("reuses existing unpaid order if fetchRazorpayOrder returns valid open order", async () => {
     vi.spyOn(razorpayServer, "fetchRazorpayOrder").mockResolvedValue({
       id: "order_existing_123",
-      amount: 900,
+      amount: 1100,
       currency: "USD",
       status: "created",
       amount_paid: 0,
@@ -1441,7 +1441,7 @@ describe("Payments - Order Reuse, Replacement, and Failed Row Transitions", () =
     const result = await getOrCreateStartupOrder("startup_test_1", "user_test_1");
 
     expect(result.orderId).toBe("order_existing_123");
-    expect(result.amount).toBe(900);
+    expect(result.amount).toBe(1100);
     expect(result.currency).toBe("USD");
     expect(createSpy).not.toHaveBeenCalled();
     expect(mockPaymentRows[0]?.status).toBe("created");
@@ -1452,7 +1452,7 @@ describe("Payments - Order Reuse, Replacement, and Failed Row Transitions", () =
 
     const createSpy = vi.spyOn(razorpayServer, "createRazorpayOrder").mockResolvedValue({
       id: "order_new_456",
-      amount: 900,
+      amount: 1100,
       currency: "USD",
       status: "created",
     });
@@ -1464,7 +1464,7 @@ describe("Payments - Order Reuse, Replacement, and Failed Row Transitions", () =
 
     // New order created via Razorpay with USD and server-set amount
     expect(createSpy).toHaveBeenCalledWith({
-      amountCents: 900,
+      amountCents: 1100,
       currency: "USD",
       receipt: "startup_test_1",
       notes: {
@@ -1482,7 +1482,7 @@ describe("Payments - Order Reuse, Replacement, and Failed Row Transitions", () =
   it("replaces expired or cancelled order: marks old payment failed and creates brand new order", async () => {
     vi.spyOn(razorpayServer, "fetchRazorpayOrder").mockResolvedValue({
       id: "order_existing_123",
-      amount: 900,
+      amount: 1100,
       currency: "USD",
       status: "expired",
       amount_paid: 0,
@@ -1490,7 +1490,7 @@ describe("Payments - Order Reuse, Replacement, and Failed Row Transitions", () =
 
     vi.spyOn(razorpayServer, "createRazorpayOrder").mockResolvedValue({
       id: "order_new_789",
-      amount: 900,
+      amount: 1100,
       currency: "USD",
       status: "created",
     });
@@ -1504,10 +1504,10 @@ describe("Payments - Order Reuse, Replacement, and Failed Row Transitions", () =
   it("when fetchRazorpayOrder returns status 'paid', calls markPaymentPaid, does not create new order, and throws friendly message", async () => {
     vi.spyOn(razorpayServer, "fetchRazorpayOrder").mockResolvedValue({
       id: "order_existing_123",
-      amount: 900,
+      amount: 1100,
       currency: "USD",
       status: "paid",
-      amount_paid: 900,
+      amount_paid: 1100,
     });
 
     const fetchPaymentsSpy = vi.spyOn(razorpayServer, "fetchRazorpayOrderPayments").mockResolvedValue([
@@ -1773,7 +1773,7 @@ describe("Payments - Plan Order Creation and Stale Order Replacement", () => {
         id: "pay_usd_existing",
         startupId: "startup_test_1",
         userId: "user_test_1",
-        amountCents: 900,
+        amountCents: 1100,
         amountRefundedCents: 0,
         currency: "USD",
         plan: "basic",
@@ -2342,10 +2342,10 @@ describe("Payments - Plan Upgrades: Pricing Rules & Helper Functions", () => {
   });
 
   it("calculates exact server-set upgrade prices in USD cents", () => {
-    // basic ($9 = 900) -> investor_connect ($199 = 19900) : 19000 ($190)
-    expect(getUpgradePriceCents("basic", "investor_connect")).toBe(19000);
-    // basic ($9 = 900) -> investor_ready ($999 = 99900) : 99000 ($990)
-    expect(getUpgradePriceCents("basic", "investor_ready")).toBe(99000);
+    // basic ($11 = 1100) -> investor_connect ($199 = 19900) : 18800 ($188)
+    expect(getUpgradePriceCents("basic", "investor_connect")).toBe(18800);
+    // basic ($11 = 1100) -> investor_ready ($999 = 99900) : 98800 ($988)
+    expect(getUpgradePriceCents("basic", "investor_ready")).toBe(98800);
     // investor_connect ($199 = 19900) -> investor_ready ($999 = 99900) : 80000 ($800)
     expect(getUpgradePriceCents("investor_connect", "investor_ready")).toBe(80000);
   });
@@ -2397,7 +2397,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
         startupId: "startup_upg_1",
         userId: "user_upg_1",
         razorpayOrderId: "order_listing_1",
-        amountCents: 900,
+        amountCents: 1100,
         currency: "USD",
         plan: "basic",
         kind: "listing",
@@ -2504,7 +2504,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       "user_upg_1",
       "investor_connect"
     );
-    expect(resPending.amount).toBe(19000);
+    expect(resPending.amount).toBe(18800);
     expect(resPending.kind).toBe("upgrade");
 
     mockStartup.status = "approved";
@@ -2513,7 +2513,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       "user_upg_1",
       "investor_ready"
     );
-    expect(resApproved.amount).toBe(99000);
+    expect(resApproved.amount).toBe(98800);
     expect(resApproved.kind).toBe("upgrade");
   });
 
@@ -2536,7 +2536,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       startupId: "startup_upg_1",
       userId: "user_upg_1",
       razorpayOrderId: "order_upg_ready",
-      amountCents: 99000,
+      amountCents: 98800,
       currency: "USD",
       plan: "investor_ready",
       kind: "upgrade",
@@ -2551,7 +2551,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
     vi.spyOn(razorpayServer, "isPaymentRequired").mockReturnValue(false);
     const res = await getOrCreateUpgradeOrder("startup_upg_1", "user_upg_1", "investor_connect");
 
-    expect(res.amount).toBe(19000);
+    expect(res.amount).toBe(18800);
     expect(res.currency).toBe("USD");
     expect(res.paymentRequired).toBe(false);
     expect(res.plan).toBe("investor_connect");
@@ -2560,7 +2560,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
     const inserted = mockPayments.find((p) => p.razorpayOrderId === res.orderId);
     expect(inserted).toBeDefined();
     expect(inserted?.kind).toBe("upgrade");
-    expect(inserted?.amountCents).toBe(19000);
+    expect(inserted?.amountCents).toBe(18800);
     expect(inserted?.plan).toBe("investor_connect");
   });
 
@@ -2574,7 +2574,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       startupId: "startup_upg_1",
       userId: "user_upg_1",
       razorpayOrderId: "order_mock_unpaid_upg",
-      amountCents: 19000,
+      amountCents: 18800,
       currency: "USD",
       plan: "investor_connect",
       kind: "upgrade",
@@ -2583,7 +2583,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
 
     // Calling getOrCreateStartupOrder must create a listing order, not pick up the upgrade order
     const listingRes = await getOrCreateStartupOrder("startup_upg_1", "user_upg_1", "basic");
-    expect(listingRes.amount).toBe(900);
+    expect(listingRes.amount).toBe(1100);
     expect(listingRes.plan).toBe("basic");
     expect(listingRes.kind).toBe("listing");
     expect(listingRes.orderId).not.toBe("order_mock_unpaid_upg");
@@ -2612,7 +2612,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       startupId: "startup_upg_1",
       userId: "user_upg_1",
       razorpayOrderId: "order_rzp_upg_open",
-      amountCents: 19000,
+      amountCents: 18800,
       currency: "USD",
       plan: "investor_connect",
       kind: "upgrade",
@@ -2621,7 +2621,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
 
     vi.spyOn(razorpayServer, "fetchRazorpayOrder").mockResolvedValue({
       id: "order_rzp_upg_open",
-      amount: 19000,
+      amount: 18800,
       currency: "USD",
       status: "created",
       amount_paid: 0,
@@ -2634,7 +2634,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       "investor_connect"
     );
     expect(res.orderId).toBe("order_rzp_upg_open");
-    expect(res.amount).toBe(19000);
+    expect(res.amount).toBe(18800);
     expect(createSpy).not.toHaveBeenCalled();
   });
 
@@ -2649,7 +2649,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       startupId: "startup_upg_1",
       userId: "user_upg_1",
       razorpayOrderId: "order_rzp_upg_old",
-      amountCents: 19000,
+      amountCents: 18800,
       currency: "USD",
       plan: "investor_connect",
       kind: "upgrade",
@@ -2658,7 +2658,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
 
     vi.spyOn(razorpayServer, "fetchRazorpayOrder").mockResolvedValue({
       id: "order_rzp_upg_old",
-      amount: 19000,
+      amount: 18800,
       currency: "USD",
       status: "created",
       amount_paid: 0,
@@ -2668,7 +2668,7 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       .spyOn(razorpayServer, "createRazorpayOrder")
       .mockResolvedValue({
         id: "order_rzp_upg_new",
-        amount: 99000,
+        amount: 98800,
         currency: "USD",
         status: "created",
       });
@@ -2679,10 +2679,10 @@ describe("Payments - Plan Upgrades: getOrCreateUpgradeOrder flow", () => {
       "investor_ready"
     );
     expect(res.orderId).toBe("order_rzp_upg_new");
-    expect(res.amount).toBe(99000);
+    expect(res.amount).toBe(98800);
     expect(createSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        amountCents: 99000,
+        amountCents: 98800,
         currency: "USD",
         notes: expect.objectContaining({
           kind: "upgrade",
@@ -2708,7 +2708,7 @@ describe("Payments - Plan Upgrades: markPaymentPaid for upgrade kind", () => {
       userId: "user_upg_1",
       razorpayOrderId: "order_upg_paid_1",
       razorpayPaymentId: "pay_rzp_upg_1",
-      amountCents: 19000,
+      amountCents: 18800,
       amountRefundedCents: 0,
       currency: "USD",
       plan: "investor_connect",
@@ -2797,7 +2797,7 @@ describe("Payments - Plan Upgrades: markPaymentPaid for upgrade kind", () => {
     expect(upgLog).toBeDefined();
     expect(upgLog?.metadata.kind).toBe("upgrade");
     expect(upgLog?.metadata.plan).toBe("investor_connect");
-    expect(upgLog?.metadata.amount_cents).toBe(19000);
+    expect(upgLog?.metadata.amount_cents).toBe(18800);
   });
 
   it("is idempotent when replaying markPaymentPaid for upgrade", async () => {
@@ -2824,7 +2824,7 @@ describe("Payments - Plan Upgrades: Refund safety", () => {
       userId: "user_refund_1",
       razorpayOrderId: "order_upg_refund_1",
       razorpayPaymentId: "pay_rzp_upg_refund_1",
-      amountCents: 19000,
+      amountCents: 18800,
       amountRefundedCents: 0,
       currency: "USD",
       plan: "investor_connect",
@@ -2877,7 +2877,7 @@ describe("Payments - Plan Upgrades: Refund safety", () => {
   it("full refund of an upgrade payment does NOT reject the startup", async () => {
     const res = await processPaymentRefund({
       razorpayPaymentId: "pay_rzp_upg_refund_1",
-      refundAmountCents: 19000,
+      refundAmountCents: 18800,
     });
 
     expect(res.success).toBe(true);
@@ -2890,12 +2890,12 @@ describe("Payments - Plan Upgrades: Refund safety", () => {
 
   it("full refund of a listing payment STILL rejects the startup", async () => {
     mockPayment.kind = "listing";
-    mockPayment.amountCents = 900;
+    mockPayment.amountCents = 1100;
     mockStartup.status = "approved";
 
     const res = await processPaymentRefund({
       razorpayPaymentId: "pay_rzp_upg_refund_1",
-      refundAmountCents: 900,
+      refundAmountCents: 1100,
     });
 
     expect(res.success).toBe(true);
@@ -2910,8 +2910,8 @@ describe("Payments - Plan Upgrades: Refund safety", () => {
 describe("Payments - Plan Upgrades: Admin & My Submissions resolution", () => {
   it("resolves highest rank effective plan and upgradePaidCents properly", () => {
     const paymentsList = [
-      { id: "1", plan: "basic", kind: "listing", status: "paid", amount_cents: 900 },
-      { id: "2", plan: "investor_connect", kind: "upgrade", status: "paid", amount_cents: 19000 },
+      { id: "1", plan: "basic", kind: "listing", status: "paid", amount_cents: 1100 },
+      { id: "2", plan: "investor_connect", kind: "upgrade", status: "paid", amount_cents: 18800 },
     ];
 
     // Filter paid/partially_refunded payments
@@ -2927,7 +2927,7 @@ describe("Payments - Plan Upgrades: Admin & My Submissions resolution", () => {
     const upgradePaidCents = paymentsList
       .filter((p) => p.kind === "upgrade" && ["paid", "partially_refunded"].includes(p.status))
       .reduce((sum, p) => sum + p.amount_cents, 0);
-    expect(upgradePaidCents).toBe(19000);
+    expect(upgradePaidCents).toBe(18800);
   });
 
   it("falls back effective plan when upgrade payment is refunded", () => {

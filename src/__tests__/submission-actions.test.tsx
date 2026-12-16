@@ -148,7 +148,7 @@ describe("SubmissionActions Component - Plan Selection & Payment Flow", () => {
     vi.spyOn(actions, "getStartupPaymentOrderAction").mockResolvedValue({
       success: true,
       orderId: "order_123",
-      amount: 900,
+      amount: 1100,
       currency: "USD",
       keyId: "rzp_test_123",
       paymentRequired: true,
@@ -314,7 +314,7 @@ describe("SubmissionActions Component - Plan Selection & Payment Flow", () => {
       .mockResolvedValue({
         success: true,
         orderId: "order_upg_test_123",
-        amount: 19000,
+        amount: 18800,
         currency: "USD",
         keyId: "test_key",
         paymentRequired: true,
@@ -346,14 +346,14 @@ describe("SubmissionActions Component - Plan Selection & Payment Flow", () => {
     ).toBeDefined();
 
     // Since current is basic, target plans are investor_connect and investor_ready
-    // Upgrade for $190
-    expect(screen.getByText("Upgrade for $190")).toBeDefined();
-    // Upgrade for $990
-    expect(screen.getByText("Upgrade for $990")).toBeDefined();
+    // Upgrade for $188
+    expect(screen.getByText("Upgrade for $188")).toBeDefined();
+    // Upgrade for $988
+    expect(screen.getByText("Upgrade for $988")).toBeDefined();
 
     // Click investor_connect upgrade
     const chooseConnect = screen.getByRole("button", {
-      name: /Choose Investor Connect plan, \$190/i,
+      name: /Choose Investor Connect plan, \$188/i,
     });
     fireEvent.click(chooseConnect);
 
@@ -362,7 +362,7 @@ describe("SubmissionActions Component - Plan Selection & Payment Flow", () => {
       expect(openCheckoutSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           orderId: "order_upg_test_123",
-          amount: 19000,
+          amount: 18800,
           currency: "USD",
           startupName: "My Startup",
         })

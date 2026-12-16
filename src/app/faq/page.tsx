@@ -46,7 +46,7 @@ const FAQ_SECTIONS = [
       },
       {
         q: "Is submitting a startup free?",
-        a: "Submissions require a one-time listing fee based on the plan you choose: Startup Listing ($9), Investor Connect ($199) or Investor Ready+Connect ($999), paid in USD by international card, as displayed on our pricing and checkout pages. If a submission is not approved, refunds are returned to the original payment method in the same currency.",
+        a: "Submissions require a one-time listing fee based on the plan you choose: Startup Listing ($11), Investor Connect ($199) or Investor Ready+Connect ($999), paid in USD by international card, as displayed on our pricing and checkout pages. If a submission is not approved, refunds are returned to the original payment method in the same currency.",
       },
       {
         q: "What happens after I submit?",
