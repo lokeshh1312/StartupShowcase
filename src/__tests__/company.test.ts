@@ -30,8 +30,8 @@ describe("Company Details and Pricing Consistency", () => {
     expect(getContactEmail()).toBe("custom@example.com");
   });
 
-  it("ensures fixed USD plans match legal text ($9, $199, $999)", () => {
-    expect(PLANS.basic.priceCents).toBe(900);
+  it("ensures fixed USD plans match legal text ($11, $199, $999)", () => {
+    expect(PLANS.basic.priceCents).toBe(1100);
     expect(PLANS.investor_connect.priceCents).toBe(19900);
     expect(PLANS.investor_ready.priceCents).toBe(99900);
   });

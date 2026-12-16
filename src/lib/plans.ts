@@ -32,8 +32,8 @@ export const PLANS: Record<PlanKey, PlanDefinition> = {
   basic: {
     key: "basic",
     name: "Startup Listing",
-    priceCents: 900,
-    priceFormatted: "$9",
+    priceCents: 1100,
+    priceFormatted: "$11",
     originalPriceFormatted: "$29",
     billingText: "One-time payment",
     features: [
@@ -92,7 +92,7 @@ export function getPlan(key?: string | null): PlanDefinition {
 }
 
 /**
- * Formats plan price concisely (e.g. "$9", "$199", "$999").
+ * Formats plan price concisely (e.g. "$11", "$199", "$999").
  */
 export function formatPlanPrice(keyOrPlan: PlanKey | PlanDefinition): string {
   if (typeof keyOrPlan === "string") {

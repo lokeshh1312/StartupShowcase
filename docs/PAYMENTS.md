@@ -1,6 +1,6 @@
 # Startup Showcase - Payments & Submissions Architecture
 
-Startup Showcase enforces a mandatory, one-time payment for one of three USD plans defined in `src/lib/plans.ts` — **Startup Listing ($9 USD)**, **Investor Connect ($199 USD)**, or **Investor Ready + Connect ($999 USD)** — charged in USD by international card via Razorpay before any submitted startup enters the administrative review queue.
+Startup Showcase enforces a mandatory, one-time payment for one of three USD plans defined in `src/lib/plans.ts` — **Startup Listing ($11 USD)**, **Investor Connect ($199 USD)**, or **Investor Ready + Connect ($999 USD)** — charged in USD by international card via Razorpay before any submitted startup enters the administrative review queue.
 
 ---
 
@@ -56,7 +56,7 @@ Startup Showcase enforces a mandatory, one-time payment for one of three USD pla
 ## 2. Server-Side and Database Invariants
 
 1. **Pricing Invariance**:
-   - Plan prices are defined in `src/lib/plans.ts` (`Startup Listing` at **$9 USD**, `Investor Connect` at **$199 USD**, and `Investor Ready + Connect` at **$999 USD**) and are charged in USD by international card via Razorpay.
+   - Plan prices are defined in `src/lib/plans.ts` (`Startup Listing` at **$11 USD**, `Investor Connect` at **$199 USD**, and `Investor Ready + Connect` at **$999 USD**) and are charged in USD by international card via Razorpay.
    - The client **never** specifies an amount; the client selects a plan key and amounts are strictly computed server-side.
 2. **Database Triggers (`enforce_startup_payment_transition`)**:
    - Any database transition from `awaiting_payment` to `pending` or `approved` requires an existing `paid` record in `public.payments`.
@@ -128,7 +128,7 @@ Webhooks act as an essential safety net for cases where a user closes their brow
 - [ ] Obtain live API keys from Razorpay Dashboard (**Settings** -> **API Keys**).
 - [ ] Confirm key prefix: Live keys **must** begin with `rzp_live_`.
 - [ ] Remove `ALLOW_RAZORPAY_TEST_IN_PRODUCTION` from production environment variables (the server refuses to start if test keys are used in production without this explicit flag).
-- [ ] Verify plan prices in `src/lib/plans.ts` ($9, $199, $999 USD) before going live.
+- [ ] Verify plan prices in `src/lib/plans.ts` ($11, $199, $999 USD) before going live.
 - [ ] Configure the live webhook URL and copy the secret to `RAZORPAY_WEBHOOK_SECRET`.
 - [ ] Verify that international USD card payments are enabled on your Razorpay Merchant Account.
 - [ ] Ensure database migration `supabase/migrations/0009_payments.sql` is applied to your production Supabase database.

@@ -79,7 +79,7 @@ function makeStartup(overrides: Record<string, unknown> = {}) {
     status: "approved",
     plan: "basic",
     paymentStatus: "paid",
-    paymentAmountCents: 900,
+    paymentAmountCents: 1100,
     paymentCurrency: "USD",
     razorpayPaymentId: null,
     paymentAmountRefundedCents: 0,
