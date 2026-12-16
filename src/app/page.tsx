@@ -10,6 +10,7 @@ import {
 import { getCurrentUserProfile } from "@/lib/supabase/server";
 import { MonthSelector } from "@/components/discovery/month-selector";
 import { TopTenLeaderboard } from "@/components/discovery/top-ten-leaderboard";
+import { EvaluationProcess } from "@/components/discovery/evaluation-process";
 import { TopTenSubmissionPopup } from "@/components/discovery/top-ten-submission-popup";
 import { LeaderboardTable } from "@/components/startup/leaderboard-table";
 import { getTopTenForMonth, isMonthTopTenComplete } from "@/server/top-ten";
@@ -157,6 +158,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         {/* Top 10 Leaderboard for selected month */}
         <TopTenLeaderboard items={topTenItems} month={activeMonth} />
+
+        {/* 4-Step Startup Evaluation Process */}
+        <EvaluationProcess />
 
         {/* Category Chips Section */}
         <section

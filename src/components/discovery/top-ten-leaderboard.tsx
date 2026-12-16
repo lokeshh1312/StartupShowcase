@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Image as ImageIcon } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import { FittedImage } from "@/components/common/fitted-image";
 import { StartupLogo } from "@/components/common/startup-logo";
 import { CountryFlag } from "@/components/common/country-flag";
@@ -94,17 +94,6 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
     const item = items.find((i) => i.rank === rank) ?? null;
     return { rank, item };
   });
-
-  const handleExploreClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const target = document.getElementById("startup-list");
-    if (!target) return;
-    e.preventDefault();
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
-  };
 
   return (
     <section aria-label="Top 10 startups" className="w-full mt-5">
@@ -411,21 +400,6 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
             </Link>
           );
         })}
-      </div>
-
-      {/* Footer Link */}
-      <div className="mt-4">
-        <Link
-          href="#startup-list"
-          onClick={handleExploreClick}
-          className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
-        >
-          <span>Explore the startups listing</span>
-          <ArrowRight
-            className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </Link>
       </div>
     </section>
   );

@@ -412,6 +412,8 @@ describe("TopTenLeaderboard Component", () => {
       <TopTenLeaderboard items={makeItems(10)} month="2026-11-01" />
     );
     expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
+    expect(screen.queryByText(/Explore the startups listing/i)).toBeNull();
+    expect(container.querySelector("a[href='#startup-list']")).toBeNull();
     const gridContainer = container.querySelector("div.grid");
     expect(gridContainer?.className).toContain("lg:flex");
     expect(gridContainer?.className).toContain("lg:flex-wrap");
