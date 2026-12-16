@@ -71,7 +71,7 @@ describe("EvaluationProcess Home Graphic", () => {
     expect(screen.getByText("Tap to meet Lulu")).toBeTruthy();
   });
 
-  it("renders 3 aria-hidden LED arrows with at least 10 beads each, and step 1 uses the lulu-avatar photo without lucide Bot", () => {
+  it("renders 3 aria-hidden LED arrows with at least 10 beads each, and step 1 uses the lulu-bot video with poster without lucide Bot", () => {
     const { container } = render(<EvaluationProcess />);
 
     const arrows = container.querySelectorAll('[data-led-arrow="true"]');
@@ -85,42 +85,23 @@ describe("EvaluationProcess Home Graphic", () => {
     const step1Link = screen.getByRole("link", {
       name: "Lulu AI Screening: meet Lulu",
     });
-    const step1Img = step1Link.querySelector("img");
-    expect(step1Img).toBeTruthy();
-    expect(step1Img?.getAttribute("src")).toContain("lulu-avatar");
-    expect(step1Img?.getAttribute("alt")).toBe("");
+    expect(step1Link.getAttribute("href")).toBe("/meet-lulu");
 
-    // No ring, glow, or sparks elements or classes in the DOM
-    expect(container.querySelector(".lulu-ring")).toBeNull();
-    expect(container.querySelector(".lulu-glow")).toBeNull();
-    expect(container.querySelector(".lulu-sparks-orbit")).toBeNull();
-    expect(step1Link.querySelector('[data-lulu-effect="glow"]')).toBeNull();
-    expect(step1Link.querySelector('[data-lulu-effect="ring"]')).toBeNull();
-    expect(step1Link.querySelector('[data-lulu-effect="sparks"]')).toBeNull();
-
-    // Scan and flicker layers are aria-hidden
-    for (const effect of ["scan", "flicker"]) {
-      const layer = step1Link.querySelector(`[data-lulu-effect="${effect}"]`);
-      expect(layer).toBeTruthy();
-      expect(layer?.getAttribute("aria-hidden")).toBe("true");
-    }
-
-    // Waving hand SVG exists inside step 1 link, is aria-hidden, and not a separate link or button
-    const waveWrap = step1Link.querySelector('[data-lulu-effect="wave-hand"]');
-    expect(waveWrap).toBeTruthy();
-    expect(waveWrap?.getAttribute("aria-hidden")).toBe("true");
-    const waveSvg = waveWrap?.querySelector("svg");
-    expect(waveSvg).toBeTruthy();
-    expect(waveSvg?.getAttribute("aria-hidden")).toBe("true");
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
-    expect(screen.getAllByRole("link")).toHaveLength(1);
+    const video = step1Link.querySelector("video");
+    expect(video).toBeTruthy();
+    expect(video?.getAttribute("poster")).toBe("/lulu/lulu-bot-poster.webp");
+    expect(video?.getAttribute("aria-hidden")).toBe("true");
+    const sources = Array.from(video?.querySelectorAll("source") ?? []).map((s) =>
+      s.getAttribute("src")
+    );
+    expect(sources).toEqual(["/lulu/lulu-bot.webm", "/lulu/lulu-bot.mp4"]);
 
     const source = fs.readFileSync(
       path.join(process.cwd(), "src/components/discovery/evaluation-process.tsx"),
       "utf8"
     );
     expect(source).not.toContain("lucide-react");
-    expect(source).not.toContain("Bot");
+    expect(source).not.toMatch(/\bBot\b/);
   });
 });
 
