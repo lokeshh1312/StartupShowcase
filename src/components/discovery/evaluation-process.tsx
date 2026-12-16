@@ -144,7 +144,7 @@ function LedStripArrow({ offset }: { offset: string }) {
       aria-hidden="true"
       data-led-arrow="true"
       style={{ "--arrow-offset": offset } as React.CSSProperties}
-      className="pointer-events-none select-none flex flex-col md:flex-row items-center justify-center gap-[2px] lg:gap-[2px] xl:gap-[3px] my-2 md:my-0 md:mx-2.5 lg:mx-2.5 xl:mx-6 md:mt-[57px] lg:mt-[79px] shrink-0"
+      className="pointer-events-none select-none flex flex-col md:flex-row items-center justify-center gap-[2px] lg:gap-[2px] xl:gap-[3px] my-2 md:my-0 md:mx-2.5 lg:mx-2.5 xl:mx-6 md:mt-[41px] lg:mt-[59px] shrink-0"
     >
       {Array.from({ length: BEAD_COUNT }).map((_, i) => (
         <span
