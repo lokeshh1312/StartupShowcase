@@ -18,32 +18,29 @@ interface ProcessStep {
 const BEAD_COUNT = 11;
 const ARROW_OFFSETS = ["0s", "-1.15s", "-2.3s"];
 
-function LuluBotAvatar() {
+function LuluManAvatar() {
   return (
-    <span className="relative block w-full h-full rounded-full overflow-hidden">
+    <>
       <video
         autoPlay
         loop
         muted
         playsInline
         preload="metadata"
-        poster="/lulu/lulu-bot-poster.webp"
+        poster="/lulu/lulu-man-poster.webp"
         aria-hidden="true"
-        className="w-full h-full object-cover rounded-full pointer-events-none motion-reduce:hidden"
+        className="w-full h-full object-contain pointer-events-none motion-reduce:hidden"
       >
-        <source src="/lulu/lulu-bot.webm" type="video/webm" />
-        <source src="/lulu/lulu-bot.mp4" type="video/mp4" />
+        <source src="/lulu/lulu-man.webm" type="video/webm" />
       </video>
-      <span className="hidden motion-reduce:block w-full h-full rounded-full overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/lulu/lulu-bot-poster.webp"
-          alt=""
-          aria-hidden="true"
-          className="w-full h-full object-cover rounded-full pointer-events-none"
-        />
-      </span>
-    </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/lulu/lulu-man-poster.webp"
+        alt=""
+        aria-hidden="true"
+        className="hidden motion-reduce:block w-full h-full object-contain pointer-events-none"
+      />
+    </>
   );
 }
 
@@ -52,11 +49,10 @@ const STEPS: ProcessStep[] = [
     number: 1,
     pill: "Lulu",
     caption: "AI Screening",
-    circleClasses:
-      "bg-[radial-gradient(circle_at_35%_30%,#fff5ed,#ffdfc7)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(255,102,0,0.22),rgba(255,102,0,0.08))] ring-1 ring-orange-200/90 dark:ring-orange-400/25 shadow-[0_8px_24px_-6px_rgba(255,102,0,0.22)] dark:shadow-[0_0_28px_-4px_rgba(255,102,0,0.32)]",
+    circleClasses: "",
     pillClasses:
       "bg-orange-100 dark:bg-orange-500/15 border border-orange-200/90 dark:border-orange-500/25 text-orange-950 dark:text-orange-200 shadow-xs dark:shadow-none",
-    illustration: <LuluBotAvatar />,
+    illustration: <LuluManAvatar />,
   },
   {
     number: 2,
@@ -137,15 +133,25 @@ function StepBody({
   return (
     <>
 
-      {/* Big tinted circle with radial gradient, inner ring, and outer glow */}
-      <div
-        className={`relative flex items-center justify-center w-[106px] h-[106px] md:w-[94px] md:h-[94px] lg:w-[130px] lg:h-[130px] rounded-full ${step.circleClasses} ${interactive
-          ? "transition-[transform,box-shadow] duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:-translate-y-1.5 group-focus-visible:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-          : ""
+      {/* Graphic container: step 1 has no circle; steps 2-4 keep tinted circle */}
+      {step.number === 1 ? (
+        <div
+          data-lulu-graphic="true"
+          className={`relative flex items-center justify-center h-[106px] md:h-[94px] lg:h-[130px] w-[118px] md:w-[105px] lg:w-[145px] ${
+            interactive
+              ? "transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:-translate-y-1.5 group-focus-visible:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+              : ""
           }`}
-      >
-        {step.illustration}
-      </div>
+        >
+          {step.illustration}
+        </div>
+      ) : (
+        <div
+          className={`relative flex items-center justify-center w-[106px] h-[106px] md:w-[94px] md:h-[94px] lg:w-[130px] lg:h-[130px] rounded-full ${step.circleClasses}`}
+        >
+          {step.illustration}
+        </div>
+      )}
 
       {/* Pill label */}
       <span
