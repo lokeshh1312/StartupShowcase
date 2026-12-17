@@ -114,6 +114,12 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                   {/* Phone Placeholder (< 640px): 2 rows */}
                   <div className="sm:hidden space-y-2 min-w-0">
                     <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        aria-hidden="true"
+                        className="text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0"
+                      >
+                        {rank}
+                      </span>
                       <div
                         className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ${theme.logoBg} ${theme.logoText}`}
                       >
@@ -141,6 +147,12 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
 
                   {/* Tablet Placeholder (640px - 1023px): single row */}
                   <div className="hidden sm:flex lg:hidden items-center gap-3.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0 w-6"
+                    >
+                      {rank}
+                    </span>
                     <div
                       className={`relative w-24 h-16 rounded-lg overflow-hidden bg-gradient-to-br ${theme.cover} flex items-center justify-center shrink-0`}
                     >
@@ -174,6 +186,13 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                     </div>
 
                     <div className="flex items-start gap-3 mt-3 min-w-0">
+                      <span
+                        aria-hidden="true"
+                        data-rank-badge="true"
+                        className="w-7 h-7 xl:w-8 xl:h-8 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs xl:text-sm font-bold flex items-center justify-center shrink-0 tabular-nums"
+                      >
+                        {rank}
+                      </span>
                       <div
                         className={`w-10 h-10 xl:w-11 xl:h-11 rounded-lg xl:rounded-xl flex items-center justify-center font-bold text-base shrink-0 ${theme.logoBg} ${theme.logoText}`}
                       >
@@ -190,7 +209,6 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
             );
           }
 
-          const rankPadded = String(item.rank).padStart(2, "0");
           const rawImage = item.coverImage || item.thumbnail;
           const hasImage = Boolean(rawImage && isAllowedImageUrl(rawImage));
           const gradientClass =
@@ -208,8 +226,11 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
               {/* Phone Layout (< 640px): 2 rows */}
               <div className="sm:hidden space-y-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">
-                    {rankPadded}
+                  <span
+                    aria-hidden="true"
+                    className="text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0"
+                  >
+                    {item.rank}
                   </span>
                   <StartupLogo
                     name={item.name}
@@ -272,8 +293,11 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
 
               {/* Tablet Layout (640px - 1023px): single row */}
               <div className="hidden sm:flex lg:hidden items-center gap-3.5 min-w-0">
-                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0 w-6">
-                  {rankPadded}
+                <span
+                  aria-hidden="true"
+                  className="text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0 w-6"
+                >
+                  {item.rank}
                 </span>
 
                 <div
@@ -357,6 +381,13 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                 </div>
 
                 <div className="flex items-start gap-3 mt-3 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    data-rank-badge="true"
+                    className="w-7 h-7 xl:w-8 xl:h-8 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs xl:text-sm font-bold flex items-center justify-center shrink-0 tabular-nums"
+                  >
+                    {item.rank}
+                  </span>
                   <StartupLogo
                     name={item.name}
                     category={item.category}
