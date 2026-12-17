@@ -26,6 +26,8 @@ import {
 } from "@/lib/seo";
 import { JsonLd } from "@/components/common/json-ld";
 import { HomeCounterBadge } from "@/components/common/home-counter-badge";
+// TEMPORARY: remove after the 10 Jan 2027 results announcement
+import { DeadlineStrip } from "@/components/common/deadline-strip";
 import type { Metadata } from "next";
 
 export const HOME_LIST_LIMIT = 500;
@@ -133,6 +135,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <div className="relative isolate min-h-screen">
+      {/* TEMPORARY: remove after the 10 Jan 2027 results announcement */}
+      <DeadlineStrip />
+
       {/* Structured Data */}
       <JsonLd data={orgJsonLd} />
       <JsonLd data={siteJsonLd} />

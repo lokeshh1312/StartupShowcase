@@ -19,6 +19,33 @@ export function isPromoBannerActive(now: Date = new Date()): boolean {
 }
 
 /**
+ * Returns the time remaining until the grant deadline.
+ * All values are floor-based and never negative.
+ */
+export function getTimeLeft(
+  now: Date,
+  end: Date = new Date(GRANT_DEADLINE)
+): {
+  totalMs: number;
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  expired: boolean;
+} {
+  const totalMs = Math.max(0, end.getTime() - now.getTime());
+  const expired = totalMs === 0;
+
+  const totalSeconds = Math.floor(totalMs / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return { totalMs, days, hours, minutes, seconds, expired };
+}
+
+/**
  * Returns true when the current time is past the grant deadline.
  */
 export function isGrantDeadlinePassed(now: Date = new Date()): boolean {
