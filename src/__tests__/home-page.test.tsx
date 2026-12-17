@@ -268,6 +268,21 @@ describe("HomePage - Show All Approved Startups", () => {
     });
     expect(selectionHeading).toBeTruthy();
     expect(selectionHeading.closest("a")).toBeNull();
+
+    const evalSection = selectionHeading.closest("section");
+    expect(evalSection).toBeTruthy();
+
+    const exploreHeading = screen.getByRole("heading", {
+      level: 2,
+      name: "Explore this month's startups",
+    });
+    expect(exploreHeading).toBeTruthy();
+    expect(
+      evalSection!.compareDocumentPosition(exploreHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      exploreHeading.compareDocumentPosition(categoriesSection) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it("renders h1, list, categories, and 10 placeholder cards when getTopTenForMonth rejects", async () => {

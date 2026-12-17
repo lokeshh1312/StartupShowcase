@@ -162,11 +162,16 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {/* 4-Step Startup Evaluation Process */}
         <EvaluationProcess />
 
+        {/* Startup List Heading */}
+        <h2 className="mt-10 sm:mt-12 mb-6 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white text-center">
+          Explore this month&apos;s startups
+        </h2>
+
         {/* Category Chips Section */}
         <section
           id="startup-list"
           aria-label="Categories"
-          className="mt-6 space-y-1.5 sm:space-y-0 scroll-mt-24"
+          className="space-y-1.5 sm:space-y-0 scroll-mt-24"
         >
           {/* View all categories link on mobile (< 640px) */}
           <div className="sm:hidden">

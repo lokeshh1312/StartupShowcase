@@ -71,7 +71,7 @@ describe("EvaluationProcess Home Graphic", () => {
     expect(screen.getByText("Tap to meet Lulu")).toBeTruthy();
   });
 
-  it("renders 3 aria-hidden LED arrows with at least 10 beads each, and step 1 uses the lulu-bot video with poster without lucide Bot", () => {
+  it("renders 3 aria-hidden LED arrows with at least 10 beads each, and step 1 uses the transparent lulu-man video without circle styling or lucide Bot", () => {
     const { container } = render(<EvaluationProcess />);
 
     const arrows = container.querySelectorAll('[data-led-arrow="true"]');
@@ -87,14 +87,20 @@ describe("EvaluationProcess Home Graphic", () => {
     });
     expect(step1Link.getAttribute("href")).toBe("/meet-lulu");
 
+    const graphicWrapper = step1Link.querySelector('[data-lulu-graphic="true"]');
+    expect(graphicWrapper).toBeTruthy();
+    expect(graphicWrapper?.className).not.toContain("rounded-full");
+    expect(graphicWrapper?.className).not.toContain("ring");
+    expect(graphicWrapper?.className).not.toContain("shadow");
+
     const video = step1Link.querySelector("video");
     expect(video).toBeTruthy();
-    expect(video?.getAttribute("poster")).toBe("/lulu/lulu-bot-poster.webp");
+    expect(video?.getAttribute("poster")).toBe("/lulu/lulu-man-poster.webp");
     expect(video?.getAttribute("aria-hidden")).toBe("true");
     const sources = Array.from(video?.querySelectorAll("source") ?? []).map((s) =>
       s.getAttribute("src")
     );
-    expect(sources).toEqual(["/lulu/lulu-bot.webm", "/lulu/lulu-bot.mp4"]);
+    expect(sources).toEqual(["/lulu/lulu-man.webm"]);
 
     const source = fs.readFileSync(
       path.join(process.cwd(), "src/components/discovery/evaluation-process.tsx"),
