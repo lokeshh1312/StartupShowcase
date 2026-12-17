@@ -484,8 +484,13 @@ describe("TopTenLeaderboard Component", () => {
     expect(phoneWrapper?.textContent).toContain("UAE");
     expect(tabletWrapper?.textContent).toContain("UAE");
 
-    // Desktop wrapper has NO rank badge on the thumbnail; it contains 2 FittedImage <img> layers, logo, name, description, category, stage, flag, and NO "UAE" text
-    expect(desktopWrapper?.textContent).not.toContain("01");
+    // Desktop wrapper has NO rank number on the thumbnail; the rank badge is in the text row
+    const desktopThumbnailWrapper = desktopWrapper?.firstElementChild;
+    expect(desktopThumbnailWrapper?.textContent).not.toContain("01");
+    expect(desktopThumbnailWrapper?.textContent).not.toContain("1");
+    const desktopBadge = desktopWrapper?.querySelector('[data-rank-badge="true"]');
+    expect(desktopBadge?.textContent).toBe("1");
+    expect(desktopBadge?.getAttribute("aria-hidden")).toBe("true");
     expect(desktopWrapper?.querySelectorAll("img")).toHaveLength(2);
     expect(desktopWrapper?.textContent).toContain("Desert AI");
     expect(desktopWrapper?.textContent).toContain("Building AI infrastructure in the Gulf.");
@@ -521,13 +526,45 @@ describe("TopTenLeaderboard Component", () => {
     expect(container.querySelectorAll("a[href^='/startup/']")).toHaveLength(0);
     expect(container.querySelector("[class*='animate-pulse']")).toBeNull();
 
-    placeholders.forEach((card) => {
+    placeholders.forEach((card, idx) => {
+      const expectedRank = String(idx + 1);
       expect(card.textContent).toContain("?");
       expect(card.textContent).not.toContain("USA");
       expect(card.textContent).not.toContain("MVP");
       expect(card.className).toContain("lg:bg-transparent");
       expect(card.className).toContain("lg:dark:bg-transparent");
+
+      const phoneWrapper = card.querySelector("div.sm\\:hidden");
+      const tabletWrapper = card.querySelector("div.hidden.sm\\:flex.lg\\:hidden");
+      const desktopWrapper = card.querySelector("div.hidden.lg\\:block");
+      expect(phoneWrapper?.textContent).toContain(expectedRank);
+      expect(tabletWrapper?.textContent).toContain(expectedRank);
+      const desktopBadge = desktopWrapper?.querySelector('[data-rank-badge="true"]');
+      expect(desktopBadge?.textContent).toBe(expectedRank);
+      expect(desktopBadge?.getAttribute("aria-hidden")).toBe("true");
     });
+  });
+
+  it("shows plain numerals 1..10 (no leading zero) in phone, tablet, and desktop layouts for 10 real items", () => {
+    render(<TopTenLeaderboard items={makeItems(10)} month="2026-11-01" />);
+
+    for (let rank = 1; rank <= 10; rank += 1) {
+      const expectedRank = String(rank);
+      const link = screen.getByRole("link", { name: `Rank ${rank}: Startup ${rank}` });
+      const phoneWrapper = link.querySelector("div.sm\\:hidden");
+      const tabletWrapper = link.querySelector("div.hidden.sm\\:flex.lg\\:hidden");
+      const desktopWrapper = link.querySelector("div.hidden.lg\\:block");
+
+      expect(phoneWrapper?.textContent).toContain(expectedRank);
+      expect(tabletWrapper?.textContent).toContain(expectedRank);
+      if (rank < 10) {
+        expect(phoneWrapper?.textContent).not.toContain(`0${rank}`);
+        expect(tabletWrapper?.textContent).not.toContain(`0${rank}`);
+      }
+      const desktopBadge = desktopWrapper?.querySelector('[data-rank-badge="true"]');
+      expect(desktopBadge?.textContent).toBe(expectedRank);
+      expect(desktopBadge?.getAttribute("aria-hidden")).toBe("true");
+    }
   });
 
   it("renders 3 real cards at their saved ranks in order and 7 placeholders when 3 are saved, and 0 placeholders when all 10 are saved", () => {
