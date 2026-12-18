@@ -1,16 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import {
-  DueDiligenceIllustration,
-  FinalResultIllustration,
-  IndustryExpertIllustration,
-} from "./evaluation-illustrations";
 
 interface ProcessStep {
   number: number;
   pill: string;
   caption: string;
-  circleClasses: string;
   pillClasses: string;
   illustration: React.ReactNode;
 }
@@ -44,12 +38,26 @@ function LuluManAvatar() {
   );
 }
 
+function ProcessFigure({ src }: { src: string }) {
+  return (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      width={440}
+      height={400}
+      draggable={false}
+      className="w-full h-full object-contain pointer-events-none select-none"
+    />
+  );
+}
+
 const STEPS: ProcessStep[] = [
   {
     number: 1,
     pill: "Lulu",
     caption: "AI Screening",
-    circleClasses: "",
     pillClasses:
       "bg-orange-100 dark:bg-orange-500/15 border border-orange-200/90 dark:border-orange-500/25 text-orange-950 dark:text-orange-200 shadow-xs dark:shadow-none",
     illustration: <LuluManAvatar />,
@@ -58,31 +66,25 @@ const STEPS: ProcessStep[] = [
     number: 2,
     pill: "Industry Expert",
     caption: "Screening Round",
-    circleClasses:
-      "bg-[radial-gradient(circle_at_35%_30%,#f0f9ff,#cde8fe)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(56,189,248,0.22),rgba(56,189,248,0.08))] ring-1 ring-sky-200/90 dark:ring-sky-400/25 shadow-[0_8px_24px_-6px_rgba(56,189,248,0.20)] dark:shadow-[0_0_28px_-4px_rgba(56,189,248,0.28)]",
     pillClasses:
       "bg-sky-100 dark:bg-sky-500/15 border border-sky-200/90 dark:border-sky-500/25 text-sky-950 dark:text-sky-200 shadow-xs dark:shadow-none",
-    illustration: <IndustryExpertIllustration />,
+    illustration: <ProcessFigure src="/lulu/lulu-expert.svg" />,
   },
   {
     number: 3,
     pill: "Due Diligence",
     caption: "Verify & Validate",
-    circleClasses:
-      "bg-[radial-gradient(circle_at_35%_30%,#fefce8,#fde68a)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(250,204,21,0.20),rgba(250,204,21,0.07))] ring-1 ring-amber-200/90 dark:ring-amber-400/25 shadow-[0_8px_24px_-6px_rgba(245,158,11,0.20)] dark:shadow-[0_0_28px_-4px_rgba(250,204,21,0.24)]",
     pillClasses:
       "bg-amber-100 dark:bg-amber-500/15 border border-amber-200/90 dark:border-amber-500/25 text-amber-950 dark:text-amber-200 shadow-xs dark:shadow-none",
-    illustration: <DueDiligenceIllustration />,
+    illustration: <ProcessFigure src="/lulu/lulu-diligence.svg" />,
   },
   {
     number: 4,
     pill: "Final Result",
     caption: "Featured on Platform",
-    circleClasses:
-      "bg-[radial-gradient(circle_at_35%_30%,#ecfdf5,#bbf7d0)] dark:bg-[radial-gradient(circle_at_35%_30%,rgba(52,211,153,0.22),rgba(52,211,153,0.08))] ring-1 ring-emerald-200/90 dark:ring-emerald-400/25 shadow-[0_8px_24px_-6px_rgba(16,185,129,0.20)] dark:shadow-[0_0_28px_-4px_rgba(52,211,153,0.28)]",
     pillClasses:
       "bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-200/90 dark:border-emerald-500/25 text-emerald-950 dark:text-emerald-200 shadow-xs dark:shadow-none",
-    illustration: <FinalResultIllustration />,
+    illustration: <ProcessFigure src="/lulu/lulu-result.svg" />,
   },
 ];
 
@@ -132,26 +134,16 @@ function StepBody({
 }) {
   return (
     <>
-
-      {/* Graphic container: step 1 has no circle; steps 2-4 keep tinted circle */}
-      {step.number === 1 ? (
-        <div
-          data-lulu-graphic="true"
-          className={`relative flex items-center justify-center h-[106px] md:h-[94px] lg:h-[130px] w-[118px] md:w-[105px] lg:w-[145px] ${
-            interactive
-              ? "transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:-translate-y-1.5 group-focus-visible:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-              : ""
-          }`}
-        >
-          {step.illustration}
-        </div>
-      ) : (
-        <div
-          className={`relative flex items-center justify-center w-[106px] h-[106px] md:w-[94px] md:h-[94px] lg:w-[130px] lg:h-[130px] rounded-full ${step.circleClasses}`}
-        >
-          {step.illustration}
-        </div>
-      )}
+      <div
+        data-lulu-graphic="true"
+        className={`relative flex items-center justify-center h-[106px] md:h-[94px] lg:h-[130px] w-[118px] md:w-[105px] lg:w-[145px] ${
+          interactive
+            ? "transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-focus-visible:-translate-y-1.5 group-focus-visible:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+            : ""
+        }`}
+      >
+        {step.illustration}
+      </div>
 
       {/* Pill label */}
       <span

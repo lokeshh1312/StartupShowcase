@@ -87,11 +87,28 @@ describe("EvaluationProcess Home Graphic", () => {
     });
     expect(step1Link.getAttribute("href")).toBe("/meet-lulu");
 
-    const graphicWrapper = step1Link.querySelector('[data-lulu-graphic="true"]');
-    expect(graphicWrapper).toBeTruthy();
-    expect(graphicWrapper?.className).not.toContain("rounded-full");
-    expect(graphicWrapper?.className).not.toContain("ring");
-    expect(graphicWrapper?.className).not.toContain("shadow");
+    const graphicWrappers = container.querySelectorAll('[data-lulu-graphic="true"]');
+    expect(graphicWrappers).toHaveLength(4);
+    for (const wrapper of Array.from(graphicWrappers)) {
+      expect(wrapper.className).not.toContain("rounded-full");
+      expect(wrapper.className).not.toContain("ring");
+      expect(wrapper.className).not.toContain("shadow");
+      expect(wrapper.className).not.toContain("border");
+    }
+
+    const expectedFigures = [
+      "/lulu/lulu-expert.svg",
+      "/lulu/lulu-diligence.svg",
+      "/lulu/lulu-result.svg",
+    ];
+    for (let i = 0; i < expectedFigures.length; i += 1) {
+      const wrapper = graphicWrappers[i + 1];
+      const img = wrapper.querySelector("img");
+      expect(img).toBeTruthy();
+      expect(img?.getAttribute("src")).toBe(expectedFigures[i]);
+      expect(img?.getAttribute("aria-hidden")).toBe("true");
+      expect(img?.getAttribute("alt")).toBe("");
+    }
 
     const video = step1Link.querySelector("video");
     expect(video).toBeTruthy();
