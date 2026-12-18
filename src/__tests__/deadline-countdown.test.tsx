@@ -173,7 +173,7 @@ describe("DeadlineStrip component", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows countdown and Submit your startup link before deadline", () => {
+  it("shows countdown and List your startup link before deadline", () => {
     vi.setSystemTime(new Date("2026-12-20T12:00:00Z"));
 
     render(<DeadlineStrip />);
@@ -184,7 +184,7 @@ describe("DeadlineStrip component", () => {
     expect(
       screen.getByText("$10,000 Grant: submissions close in")
     ).toBeDefined();
-    const link = screen.getByRole("link", { name: /submit your startup/i });
+    const link = screen.getByRole("link", { name: /list your startup/i });
     expect(link.getAttribute("href")).toBe("/submit");
   });
 
@@ -202,7 +202,7 @@ describe("DeadlineStrip component", () => {
       )
     ).toBeDefined();
     expect(
-      screen.queryByRole("link", { name: /submit your startup/i })
+      screen.queryByRole("link", { name: /list your startup/i })
     ).toBeNull();
   });
 
