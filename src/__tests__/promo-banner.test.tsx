@@ -355,6 +355,33 @@ describe("PromoBanner Component", () => {
     expect(screen.queryByText(/Listing submissions are closed/)).toBeNull();
   });
 
+  it("clips decorative circles inside an overflow-hidden pointer-events-none wrapper", () => {
+    render(<PromoBanner />);
+
+    act(() => {
+      vi.advanceTimersByTime(1250);
+    });
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.scrollTop).toBe(0);
+
+    const wrapper = dialog.querySelector(
+      'div[aria-hidden="true"].overflow-hidden.pointer-events-none'
+    );
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.className).toContain("rounded-[inherit]");
+    expect(wrapper?.children).toHaveLength(4);
+
+    // Heading and both chips still render
+    expect(
+      screen.getByText("Top 10 Startups of the month to be Shortlisted")
+    ).toBeDefined();
+    expect(screen.getByText("Deadline: 31 December 2026")).toBeDefined();
+    expect(
+      screen.getByText("Result Announcement: 10 Jan 2027")
+    ).toBeDefined();
+  });
+
   it("makes zero calls to localStorage", () => {
     const localGetSpy = vi.spyOn(Storage.prototype, "getItem");
     const localSetSpy = vi.spyOn(Storage.prototype, "setItem");

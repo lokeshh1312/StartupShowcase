@@ -192,26 +192,31 @@ export function PromoBanner() {
         style={{
           containerType: "inline-size",
         }}
-        className="relative bg-[#fcf6ef] rounded-2xl sm:rounded-3xl shadow-2xl overflow-y-auto overflow-x-hidden flex flex-col items-center justify-center text-center select-text transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none w-[92vw] max-w-[92vw] sm:max-w-none sm:w-[min(92vw,760px,calc(88vh*16/9))] lg:w-[min(92vw,980px,calc(88vh*16/9))] max-h-[88vh] aspect-auto py-7 sm:pt-[max(4.5rem,8.5cqw)] sm:pb-[max(3rem,6cqw)] px-3 sm:px-[3cqw]"
+        className="relative bg-[#fcf6ef] rounded-2xl sm:rounded-3xl shadow-2xl overflow-y-auto overflow-x-hidden flex flex-col items-center justify-center text-center select-text transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none w-[92vw] max-w-[92vw] sm:max-w-none sm:w-[min(92vw,760px,calc(88vh*16/9))] lg:w-[min(92vw,980px,calc(88vh*16/9))] max-h-[88vh] aspect-auto py-7 sm:pt-[max(3.5rem,6cqw)] sm:pb-[max(2rem,4cqw)] px-3 sm:px-[3cqw]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Decorative corner graphics: soft pale-orange quarter-circles */}
         <div
           aria-hidden="true"
-          className="absolute -top-8 -left-8 sm:-top-[12cqw] sm:-left-[12cqw] w-24 h-24 sm:w-[28cqw] sm:h-[28cqw] rounded-full bg-[#fde3ce]/70 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -top-4 -left-4 sm:-top-[6cqw] sm:-left-[6cqw] w-16 h-16 sm:w-[18cqw] sm:h-[18cqw] rounded-full bg-[#faecd6]/60 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-8 -right-8 sm:-bottom-[12cqw] sm:-right-[12cqw] w-24 h-24 sm:w-[28cqw] sm:h-[28cqw] rounded-full bg-[#fde3ce]/70 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-4 -right-4 sm:-bottom-[6cqw] sm:-right-[6cqw] w-16 h-16 sm:w-[18cqw] sm:h-[18cqw] rounded-full bg-[#faecd6]/60 pointer-events-none"
-        />
+          className="absolute inset-0 overflow-hidden rounded-[inherit] pointer-events-none"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute -top-8 -left-8 sm:-top-[12cqw] sm:-left-[12cqw] w-24 h-24 sm:w-[28cqw] sm:h-[28cqw] rounded-full bg-[#fde3ce]/70 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -top-4 -left-4 sm:-top-[6cqw] sm:-left-[6cqw] w-16 h-16 sm:w-[18cqw] sm:h-[18cqw] rounded-full bg-[#faecd6]/60 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-8 -right-8 sm:-bottom-[12cqw] sm:-right-[12cqw] w-24 h-24 sm:w-[28cqw] sm:h-[28cqw] rounded-full bg-[#fde3ce]/70 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-4 -right-4 sm:-bottom-[6cqw] sm:-right-[6cqw] w-16 h-16 sm:w-[18cqw] sm:h-[18cqw] rounded-full bg-[#faecd6]/60 pointer-events-none"
+          />
+        </div>
 
         {/* Close button: 40x40px minimum tap target, white circle with shadow */}
         <button
