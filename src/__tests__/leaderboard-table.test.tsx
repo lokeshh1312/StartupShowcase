@@ -191,7 +191,7 @@ describe("LeaderboardTable Redesign", () => {
   it("renders logo at 50px (!w-[50px] !h-[50px]) with 8px radius (rounded-lg) in both mobile and desktop layouts", () => {
     const { container } = render(<LeaderboardTable startups={mockStartups} />);
 
-    // Mobile layout
+    // Mobile layout: logo on LEFT (col-start-1), image + vote button on RIGHT (col-start-3)
     const mobileList = container.querySelector("ul.lg\\:hidden");
     expect(mobileList).not.toBeNull();
 
@@ -202,11 +202,22 @@ describe("LeaderboardTable Redesign", () => {
     expect(mobileLogo?.className).toContain("!h-[50px]");
     expect(mobileLogo?.className).toContain("!rounded-lg");
 
-    // Right column: centered under logo, w-[50px] width
-    const rightCol = mobileLogo?.closest(".col-start-3");
+    const leftCol = mobileLogo?.closest(".col-start-1");
+    expect(leftCol).not.toBeNull();
+    expect(leftCol?.classList.contains("w-[50px]")).toBe(true);
+
+    // Right column: image on top, centered vote button directly below, w-16 width
+    const mobileImage = mobileList?.querySelector('[aria-label="Acme AI image"]');
+    expect(mobileImage).not.toBeNull();
+    const rightCol = mobileImage?.closest(".col-start-3");
     expect(rightCol).not.toBeNull();
     expect(rightCol?.classList.contains("items-center")).toBe(true);
-    expect(rightCol?.classList.contains("w-[50px]")).toBe(true);
+    expect(rightCol?.classList.contains("w-16")).toBe(true);
+
+    // Logo precedes image in DOM order on mobile
+    expect(
+      mobileLogo!.compareDocumentPosition(mobileImage!) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
 
     // Vote button wrapper is centered
     const voteWrapper = rightCol?.querySelector(".relative.z-20");
@@ -221,6 +232,16 @@ describe("LeaderboardTable Redesign", () => {
     expect(desktopLogo?.className).toContain("!w-[50px]");
     expect(desktopLogo?.className).toContain("!h-[50px]");
     expect(desktopLogo?.className).toContain("!rounded-lg");
+
+    // Desktop layout: first grid column is image, second grid column is logo
+    const desktopGrid = desktopContainer?.querySelector(".grid");
+    const desktopImage = desktopContainer?.querySelector('[aria-label="Acme AI image"]');
+    expect(desktopGrid).not.toBeNull();
+    expect(desktopImage).not.toBeNull();
+    expect(desktopGrid?.className).toContain("grid-cols-[90px_84px_minmax(0,1fr)_100px_110px_96px_56px]");
+    // children[0] is rank span, children[1] is Col 1 (image), children[2] is Col 2 (logo)
+    expect(desktopGrid?.children[1].contains(desktopImage!)).toBe(true);
+    expect(desktopGrid?.children[2].contains(desktopLogo!)).toBe(true);
   });
 
   it("renders rank as its own left-positioned element in desktop layout without name text under the logo", () => {

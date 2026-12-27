@@ -10,7 +10,6 @@ import {
 import { getCurrentUserProfile } from "@/lib/supabase/server";
 import { MonthSelector } from "@/components/discovery/month-selector";
 import { TopTenLeaderboard } from "@/components/discovery/top-ten-leaderboard";
-import { EvaluationProcess } from "@/components/discovery/evaluation-process";
 import { TopTenSubmissionPopup } from "@/components/discovery/top-ten-submission-popup";
 import { LeaderboardTable } from "@/components/startup/leaderboard-table";
 import { getTopTenForMonth, isMonthTopTenComplete } from "@/server/top-ten";
@@ -152,7 +151,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             className="text-[30px] sm:text-[36px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.15] text-center font-calibri min-w-0"
             style={{ fontFamily: "Calibri, var(--font-carlito), Arial, sans-serif" }}
           >
-            Showcase Your Idea/Startup to the World
+            Show your product/startup to the world
           </h1>
         </section>
 
@@ -163,9 +162,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         {/* Top 10 Leaderboard for selected month */}
         <TopTenLeaderboard items={topTenItems} month={activeMonth} />
-
-        {/* 4-Step Startup Evaluation Process */}
-        <EvaluationProcess />
 
         {/* Startup List Heading */}
         <h2 className="mt-10 sm:mt-12 mb-6 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white text-center">
