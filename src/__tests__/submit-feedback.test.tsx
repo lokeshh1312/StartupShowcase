@@ -227,7 +227,7 @@ describe("SubmitStartupForm feedback & error handling", () => {
       paymentRequired: true,
       order: {
         orderId: "order_123",
-        amount: 1100,
+        amount: 900,
         currency: "USD",
         keyId: "rzp_test_123",
         plan: "basic",
