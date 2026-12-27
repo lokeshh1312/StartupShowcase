@@ -79,7 +79,7 @@ describe("PromoBanner Component", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeDefined();
     expect(dialog.getAttribute("aria-label")).toBe(
-      "Startup Showcase grants announcement"
+      "Startup Showcase monthly Top 10 announcement"
     );
     expect(dialog.getAttribute("aria-modal")).toBe("true");
 
@@ -239,7 +239,7 @@ describe("PromoBanner Component", () => {
     expect(screen.getByText("Deadline ended: 31 December 2026")).toBeDefined();
     expect(
       screen.getByText(
-        "Grant submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
       )
     ).toBeDefined();
   });
@@ -255,7 +255,7 @@ describe("PromoBanner Component", () => {
     });
 
     expect(screen.getByText("Deadline: 31 December 2026")).toBeDefined();
-    expect(screen.queryByText(/Grant submissions are closed/)).toBeNull();
+    expect(screen.queryByText(/Listing submissions are closed/)).toBeNull();
 
     // Advance 1s past the deadline
     act(() => {
@@ -265,7 +265,7 @@ describe("PromoBanner Component", () => {
     expect(screen.getByText("Deadline ended: 31 December 2026")).toBeDefined();
     expect(
       screen.getByText(
-        "Grant submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
       )
     ).toBeDefined();
   });
@@ -322,36 +322,27 @@ describe("PromoBanner Component", () => {
     expect(screen.getByText("December 2026")).toBeDefined();
 
     // Heading
-    expect(screen.getByText("Top 10 Startups")).toBeDefined();
-    expect(screen.getByText("Shortlisted.")).toBeDefined();
-
-    // Orange bar
     expect(
-      screen.getByText("Top 5 Startups Will Get $10,000 Grant")
+      screen.getByText("Top 10 Startups of the month to be Shortlisted")
     ).toBeDefined();
-    expect(screen.getByText("(Per Startup)")).toBeDefined();
 
-    // Five rows 1st Place to 5th Place
-    const expectedPlaces = [
-      "1st Place",
-      "2nd Place",
-      "3rd Place",
-      "4th Place",
-      "5th Place",
-    ];
-    expectedPlaces.forEach((placeText) => {
-      expect(
-        screen.getByText(
-          (_, el) =>
-            el?.tagName.toLowerCase() === "span" &&
-            el?.textContent?.replace(/\s+/g, " ").trim() === placeText
-        )
-      ).toBeDefined();
-    });
-
-    // Each with $10K
-    const amounts = screen.getAllByText("$10K");
-    expect(amounts).toHaveLength(5);
+    // Removed grant bar and prize rows
+    expect(
+      screen.queryByText(/Top 5 Startups Will Get \$10,000 Grant/)
+    ).toBeNull();
+    expect(screen.queryByText("(Per Startup)")).toBeNull();
+    ["1st Place", "2nd Place", "3rd Place", "4th Place", "5th Place"].forEach(
+      (placeText) => {
+        expect(
+          screen.queryByText(
+            (_, el) =>
+              el?.tagName.toLowerCase() === "span" &&
+              el?.textContent?.replace(/\s+/g, " ").trim() === placeText
+          )
+        ).toBeNull();
+      }
+    );
+    expect(screen.queryByText("$10K")).toBeNull();
 
     // Two chips (both desktop and phone results text exist in DOM)
     expect(screen.getByText("Deadline: 31 December 2026")).toBeDefined();
@@ -361,7 +352,7 @@ describe("PromoBanner Component", () => {
     expect(screen.getByText("Results: 10 Jan 2027")).toBeDefined();
 
     // Closed notice is NOT present before deadline
-    expect(screen.queryByText(/Grant submissions are closed/)).toBeNull();
+    expect(screen.queryByText(/Listing submissions are closed/)).toBeNull();
   });
 
   it("makes zero calls to localStorage", () => {

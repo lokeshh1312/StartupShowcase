@@ -122,6 +122,9 @@ describe("DeadlineCountdown component", () => {
     render(<DeadlineCountdown variant="popup" />);
 
     const container = screen.getByTestId("deadline-countdown-active");
+    expect(container.getAttribute("aria-label")).toBe(
+      "Time remaining until listing deadline"
+    );
     expect(container.textContent).toContain("02");
     expect(container.textContent).toContain("SEC");
 
@@ -136,7 +139,7 @@ describe("DeadlineCountdown component", () => {
     expect(screen.getByTestId("deadline-countdown-closed")).toBeDefined();
     expect(
       screen.getByText(
-        "Grant submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
       )
     ).toBeDefined();
   });
@@ -148,6 +151,9 @@ describe("DeadlineCountdown component", () => {
     render(<DeadlineCountdown variant="strip" />);
 
     const container = screen.getByTestId("deadline-countdown-active");
+    expect(container.getAttribute("aria-label")).toBe(
+      "Time remaining until listing deadline"
+    );
     expect(container.textContent).toContain("05");
     expect(container.textContent).toContain("DAYS");
 
@@ -156,7 +162,7 @@ describe("DeadlineCountdown component", () => {
     });
     expect(
       screen.getByText(
-        "Grant submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
       )
     ).toBeDefined();
   });
@@ -182,7 +188,7 @@ describe("DeadlineStrip component", () => {
     expect(strip).toBeDefined();
     expect(strip.className).toContain("mt-[30px]");
     expect(
-      screen.getByText("$10,000 Grant: submissions close in")
+      screen.getByText("Listing submissions close in")
     ).toBeDefined();
     const link = screen.getByRole("link", { name: /list your startup/i });
     expect(link.getAttribute("href")).toBe("/submit");
@@ -198,7 +204,7 @@ describe("DeadlineStrip component", () => {
     expect(strip.className).toContain("mt-[30px]");
     expect(
       screen.getByText(
-        "Grant submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
       )
     ).toBeDefined();
     expect(
