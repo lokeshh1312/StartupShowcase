@@ -80,24 +80,17 @@ export function LeaderboardTable({
               />
 
               <div className="grid grid-cols-[auto_1fr_auto] gap-x-2.5 gap-y-1 items-start">
-                {/* LEFT: Startup Image (w-16 h-10) */}
-                <div
-                  className="col-start-1 row-start-1 relative w-16 h-10 mt-1.5 rounded-lg overflow-hidden border border-slate-200/80 dark:border-white/10 shrink-0 shadow-2xs"
-                  aria-label={`${startup.name} image`}
-                >
-                  {hasImage ? (
-                    <FittedImage
-                      src={rawImage!}
-                      alt={startup.name}
-                      sizes="64px"
-                    />
-                  ) : (
-                    <div
-                      className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${gradientClass} text-white`}
-                    >
-                      <ImageIcon className="w-4 h-4 opacity-90" />
-                    </div>
-                  )}
+                {/* LEFT: Logo (50x50) */}
+                <div className="col-start-1 row-start-1 flex items-center justify-center shrink-0 w-[50px] mt-1.5">
+                  <StartupLogo
+                    name={startup.name}
+                    category={startup.category}
+                    logoType={startup.logoType}
+                    logoColor={startup.logoColor}
+                    logoUrl={startup.thumbnail || undefined}
+                    className="!w-[50px] !h-[50px] !rounded-lg !p-3 text-lg"
+                    size="sm"
+                  />
                 </div>
 
                 {/* MIDDLE, Row 1: Startup Name + Flag & Badges */}
@@ -134,17 +127,26 @@ export function LeaderboardTable({
                   </div>
                 </div>
 
-                {/* RIGHT COLUMN: Logo on top, VoteButton directly below, spanning both rows */}
-                <div className="col-start-3 row-span-2 flex flex-col items-center gap-1 shrink-0 w-[50px] mt-1.5">
-                  <StartupLogo
-                    name={startup.name}
-                    category={startup.category}
-                    logoType={startup.logoType}
-                    logoColor={startup.logoColor}
-                    logoUrl={startup.thumbnail || undefined}
-                    className="!w-[50px] !h-[50px] !rounded-lg !p-3 text-lg"
-                    size="sm"
-                  />
+                {/* RIGHT COLUMN: Startup Image (w-16 h-10) on top, VoteButton directly below, spanning both rows */}
+                <div className="col-start-3 row-span-2 flex flex-col items-center gap-1 shrink-0 w-16 mt-1.5">
+                  <div
+                    className="relative w-16 h-10 rounded-lg overflow-hidden border border-slate-200/80 dark:border-white/10 shrink-0 shadow-2xs"
+                    aria-label={`${startup.name} image`}
+                  >
+                    {hasImage ? (
+                      <FittedImage
+                        src={rawImage!}
+                        alt={startup.name}
+                        sizes="64px"
+                      />
+                    ) : (
+                      <div
+                        className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${gradientClass} text-white`}
+                      >
+                        <ImageIcon className="w-4 h-4 opacity-90" />
+                      </div>
+                    )}
+                  </div>
                   <div className="relative z-20 flex items-center justify-center">
                     <VoteButton
                       startupIdOrSlug={startup.slug}
@@ -156,7 +158,7 @@ export function LeaderboardTable({
                   </div>
                 </div>
 
-                {/* UNDER Row 1: Description spanning Image and Main columns (cols 1 & 2) */}
+                {/* UNDER Row 1: Description spanning Logo and Main columns (cols 1 & 2) */}
                 <div className="col-start-1 col-span-2 block pr-2">
                   <p className="text-xs leading-tight text-slate-600 dark:text-slate-400 break-words [overflow-wrap:anywhere] line-clamp-2 mt-0.5">
                     {startup.description || startup.tagline}
@@ -191,24 +193,12 @@ export function LeaderboardTable({
                 aria-label={`View ${startup.name}`}
               />
 
-              <div className="relative py-[0.5px] pl-6 pr-6 xl:pl-[56px] xl:pr-[61px] grid items-center grid-cols-[84px_90px_minmax(0,1fr)_100px_110px_96px_56px] xl:grid-cols-[100px_100px_minmax(0,1fr)_134px_150px_155px_60px] gap-4 xl:gap-6">
+              <div className="relative py-[0.5px] pl-6 pr-6 xl:pl-[56px] xl:pr-[61px] grid items-center grid-cols-[90px_84px_minmax(0,1fr)_100px_110px_96px_56px] xl:grid-cols-[100px_100px_minmax(0,1fr)_134px_150px_155px_60px] gap-4 xl:gap-6">
                 <span className="absolute left-3 xl:left-[28px] top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
                   {rank}.
                 </span>
 
-                {/* Col 1: Logo tile */}
-                <div className="flex flex-col items-center justify-center gap-1 min-w-0 text-center mt-1.5">
-                  <StartupLogo
-                    name={startup.name}
-                    category={startup.category}
-                    logoType={startup.logoType}
-                    logoColor={startup.logoColor}
-                    logoUrl={startup.thumbnail || undefined}
-                    className="!w-[50px] !h-[50px] !rounded-lg !p-3 text-lg"
-                  />
-                </div>
-
-                {/* Col 2: Startup Image Thumbnail (84x56 at lg, 92x62 at xl) */}
+                {/* Col 1: Startup Image Thumbnail (84x56 at lg, 92x62 at xl) */}
                 <div className="flex justify-center min-w-0 mt-1.5">
                   <div
                     className="relative w-[84px] h-[56px] xl:w-[92px] xl:h-[62px] rounded-lg overflow-hidden border border-slate-200/80 dark:border-white/10 shrink-0 shadow-2xs"
@@ -228,6 +218,18 @@ export function LeaderboardTable({
                       </div>
                     )}
                   </div>
+                </div>
+
+                {/* Col 2: Logo tile */}
+                <div className="flex flex-col items-center justify-center gap-1 min-w-0 text-center mt-1.5">
+                  <StartupLogo
+                    name={startup.name}
+                    category={startup.category}
+                    logoType={startup.logoType}
+                    logoColor={startup.logoColor}
+                    logoUrl={startup.thumbnail || undefined}
+                    className="!w-[50px] !h-[50px] !rounded-lg !p-3 text-lg"
+                  />
                 </div>
 
                 {/* Col 3: Startup Idea Title + Description clamped to 2 lines */}

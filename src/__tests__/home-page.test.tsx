@@ -244,7 +244,7 @@ describe("HomePage - Show All Approved Startups", () => {
     expect(topTenServer.getTopTenForMonth).toHaveBeenCalledWith("2026-11-01");
     expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
 
-    const mainHeading = screen.getByRole("heading", { name: /Showcase Your Idea\/Startup to the World/i });
+    const mainHeading = screen.getByRole("heading", { name: "Show your product/startup to the world" });
     const monthSection = screen.getByRole("region", { name: "Month selection" });
     const topTenSection = screen.getByRole("region", { name: "Top 10 startups" });
     const categoriesSection = screen.getByRole("region", { name: "Categories" });
@@ -262,15 +262,13 @@ describe("HomePage - Show All Approved Startups", () => {
     expect(categoriesSection.getAttribute("id")).toBe("startup-list");
     expect(screen.queryByRole("link", { name: /Explore the startups listing/i })).toBeNull();
     expect(screen.queryByText(/Explore the startups listing/i)).toBeNull();
-    const selectionHeading = screen.getByRole("heading", {
-      level: 2,
-      name: "How top 10 selection is done",
-    });
-    expect(selectionHeading).toBeTruthy();
-    expect(selectionHeading.closest("a")).toBeNull();
-
-    const evalSection = selectionHeading.closest("section");
-    expect(evalSection).toBeTruthy();
+    expect(
+      screen.queryByRole("heading", {
+        level: 2,
+        name: "How top 10 selection is done",
+      })
+    ).toBeNull();
+    expect(screen.queryByText(/How top 10 selection is done/i)).toBeNull();
 
     const exploreHeading = screen.getByRole("heading", {
       level: 2,
@@ -278,7 +276,7 @@ describe("HomePage - Show All Approved Startups", () => {
     });
     expect(exploreHeading).toBeTruthy();
     expect(
-      evalSection!.compareDocumentPosition(exploreHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+      topTenSection.compareDocumentPosition(exploreHeading) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
     expect(
       exploreHeading.compareDocumentPosition(categoriesSection) & Node.DOCUMENT_POSITION_FOLLOWING
@@ -303,7 +301,7 @@ describe("HomePage - Show All Approved Startups", () => {
     render(ui);
 
     expect(
-      screen.getByRole("heading", { name: /Showcase Your Idea\/Startup to the World/i })
+      screen.getByRole("heading", { name: "Show your product/startup to the world" })
     ).toBeTruthy();
     expect(screen.getAllByText(/1\. Startup 1/).length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "EdTech" })).toBeTruthy();
