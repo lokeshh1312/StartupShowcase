@@ -56,15 +56,6 @@ export default function PricingPage() {
         <div className="relative bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 rounded-3xl p-6 sm:p-10 shadow-xs backdrop-blur-md space-y-8 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
           <section className="space-y-3">
             <h2 className="text-[22px] sm:text-[24px] font-semibold leading-snug text-slate-900 dark:text-white">
-              Listing Services &amp; Fulfilment
-            </h2>
-            <p>
-              Startup Showcase offers paid startup submission and investor enablement services to founders, entrepreneurs, and authorized representatives worldwide.
-            </p>
-          </section>
-
-          <section className="space-y-3 border-t border-slate-100 dark:border-white/5 pt-6">
-            <h2 className="text-[22px] sm:text-[24px] font-semibold leading-snug text-slate-900 dark:text-white">
               How It Works
             </h2>
             <ol className="list-decimal pl-5 space-y-2 text-slate-700 dark:text-slate-300">

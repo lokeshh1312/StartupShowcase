@@ -271,7 +271,7 @@ export default function TermsPage() {
               14. Governing Law and Jurisdiction
             </h2>
             <p>
-              These Terms &amp; Conditions shall be governed by the applicable laws of India. Any disputes arising from the use of our website or services shall be subject to the jurisdiction of the competent courts in accordance with applicable law.
+              These Terms &amp; Conditions shall be governed by the laws of the State of California, United States. Any disputes arising from the use of our website or services shall be subject to the jurisdiction of the competent courts located in California, United States.
             </p>
           </section>
 
