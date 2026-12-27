@@ -59,7 +59,7 @@ export function DeadlineCountdown({
               : "text-sm font-semibold text-[#12295c]"
           }
         >
-          Grant submissions are closed. Results will be announced on{" "}
+          Listing submissions are closed. Results will be announced on{" "}
           {PROMO_RESULTS_LABEL}.
         </p>
       </div>
@@ -78,7 +78,7 @@ export function DeadlineCountdown({
       <div
         className={`flex items-center justify-center gap-2 sm:gap-3 ${className}`}
         data-testid="deadline-countdown-active"
-        aria-label="Time remaining until grant deadline"
+        aria-label="Time remaining until listing deadline"
       >
         <span className="sr-only" aria-live="polite">
           {`${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes remaining`}
@@ -106,7 +106,7 @@ export function DeadlineCountdown({
     <div
       className={`flex items-center justify-center gap-1.5 sm:gap-2 ${className}`}
       data-testid="deadline-countdown-active"
-      aria-label="Time remaining until grant deadline"
+      aria-label="Time remaining until listing deadline"
     >
       <span className="sr-only" aria-live="polite">
         {`${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes remaining`}

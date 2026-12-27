@@ -42,7 +42,7 @@ export function DeadlineStrip() {
         ) : (
           <>
             <span className="text-sm sm:text-base font-semibold text-white whitespace-nowrap">
-              $10,000 Grant: submissions close in
+              Listing submissions close in
             </span>
             <DeadlineCountdown variant="strip" />
             <Link

@@ -13,14 +13,6 @@ import {
   PROMO_RESULTS_LABEL,
 } from "@/lib/promo-banner";
 
-const PRIZE_ROWS = [
-  { place: "1", suffix: "st", amount: "$10K" },
-  { place: "2", suffix: "nd", amount: "$10K" },
-  { place: "3", suffix: "rd", amount: "$10K" },
-  { place: "4", suffix: "th", amount: "$10K" },
-  { place: "5", suffix: "th", amount: "$10K" },
-];
-
 export function PromoBanner() {
   const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -196,11 +188,11 @@ export function PromoBanner() {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Startup Showcase grants announcement"
+        aria-label="Startup Showcase monthly Top 10 announcement"
         style={{
           containerType: "inline-size",
         }}
-        className="relative bg-[#fcf6ef] rounded-2xl sm:rounded-3xl shadow-2xl overflow-y-auto overflow-x-hidden flex flex-col items-center justify-start sm:justify-center text-center select-text transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none w-[92vw] max-w-[92vw] sm:max-w-none sm:w-[min(92vw,760px,calc(88vh*16/9))] lg:w-[min(92vw,980px,calc(88vh*16/9))] max-h-[88vh] aspect-auto py-5 sm:pt-14 sm:pb-9 px-3 sm:px-[3cqw]"
+        className="relative bg-[#fcf6ef] rounded-2xl sm:rounded-3xl shadow-2xl overflow-y-auto overflow-x-hidden flex flex-col items-center justify-center text-center select-text transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none w-[92vw] max-w-[92vw] sm:max-w-none sm:w-[min(92vw,760px,calc(88vh*16/9))] lg:w-[min(92vw,980px,calc(88vh*16/9))] max-h-[88vh] aspect-auto py-7 sm:pt-[max(4.5rem,8.5cqw)] sm:pb-[max(3rem,6cqw)] px-3 sm:px-[3cqw]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Decorative corner graphics: soft pale-orange quarter-circles */}
@@ -233,7 +225,7 @@ export function PromoBanner() {
         </button>
 
         {/* Center content stack */}
-        <div className="w-full flex flex-col items-center justify-center z-10 gap-2.5 sm:gap-[1.1cqw]">
+        <div className="w-full flex flex-col items-center justify-center z-10 gap-5 sm:gap-[1.6cqw]">
           {/* Top-right pill with calendar icon: December 2026 */}
           {/* On mobile: stacked at top, 13px. On desktop: positioned absolute top-right */}
           <div className="relative sm:absolute sm:top-[2.8cqw] sm:right-[max(7cqw,56px)] inline-flex items-center gap-1.5 sm:gap-[0.8cqw] rounded-full bg-white/90 border border-[#f3d7be] shadow-2xs font-semibold text-[#12295c] px-3 py-1 sm:px-[1.8cqw] sm:py-[0.5cqw] text-[13px] sm:text-[1.7cqw]">
@@ -241,47 +233,10 @@ export function PromoBanner() {
             <span>{PROMO_MONTH_LABEL}</span>
           </div>
 
-          {/* Heading, big bold navy, 2 lines */}
-          <h2 className="font-extrabold text-[#12295c] tracking-tight text-center text-[30px] leading-[34px] sm:text-[4cqw] sm:leading-[1.1]">
-            <span>Top 10 Startups</span>
-            <br />
-            <span>Shortlisted.</span>
+          {/* Heading, big bold navy */}
+          <h2 className="font-extrabold text-[#12295c] tracking-tight text-center text-balance text-[30px] leading-[34px] sm:text-[4cqw] sm:leading-[1.1]">
+            Top 10 Startups of the month to be Shortlisted
           </h2>
-
-          {/* Orange rounded bar, white bold */}
-          <div className="inline-flex flex-wrap items-center justify-center rounded-2xl sm:rounded-full font-bold text-white shadow-xs bg-[#ff6600] px-4 py-2 sm:px-[2.8cqw] sm:py-[0.6cqw] text-[17px] sm:text-[2.2cqw] leading-tight text-center max-w-[320px] sm:max-w-none">
-            <span>Top 5 Startups Will Get $10,000 Grant</span>
-            <span className="block sm:inline sm:ml-1.5 text-[13px] sm:text-[0.72em] font-medium sm:font-bold opacity-95 w-full sm:w-auto mt-0.5 sm:mt-0">
-              (Per Startup)
-            </span>
-          </div>
-
-          {/* Five outlined rounded rows */}
-          <div className="w-full max-w-[300px] sm:max-w-none sm:w-[48cqw] flex flex-col items-center gap-1.5 sm:gap-[0.45cqw] my-0.5 sm:my-0">
-            {PRIZE_ROWS.map((row) => (
-              <div
-                key={row.place}
-                className="w-full flex items-center justify-between rounded-lg sm:rounded-xl border border-[#f3d7be] bg-white/70 px-3 sm:px-[1.6cqw] h-[34px] sm:h-[2.7cqw]"
-              >
-                <div className="flex-1 flex items-center justify-center text-[#12295c] font-semibold text-[15px] sm:text-[1.75cqw]">
-                  <span>
-                    {row.place}
-                    <sup className="text-[12px] sm:text-[0.7em] font-semibold ml-0.5">
-                      {row.suffix}
-                    </sup>{" "}
-                    Place
-                  </span>
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="w-px h-4 sm:h-[1.7cqw] bg-[#ff6600]/30 shrink-0"
-                />
-                <div className="flex-1 flex items-center justify-center text-[#ff6600] font-extrabold text-[18px] sm:text-[1.95cqw]">
-                  <span>{row.amount}</span>
-                </div>
-              </div>
-            ))}
-          </div>
 
           {/* Two outlined orange chips (plus closed notice after deadline) */}
           <DeadlineChips />
@@ -318,7 +273,7 @@ function DeadlineChips() {
     <>
       {closed && (
         <p className="text-center text-[#12295c] font-semibold text-[13px] sm:text-[1.6cqw] leading-snug px-2">
-          Grant submissions are closed. Results will be announced on{" "}
+          Listing submissions are closed. Results will be announced on{" "}
           {PROMO_RESULTS_LABEL}.
         </p>
       )}
