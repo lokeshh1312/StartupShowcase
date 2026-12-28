@@ -97,8 +97,8 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
 
   return (
     <section aria-label="Top 10 startups" className="w-full mt-5">
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 gap-2 lg:flex lg:flex-wrap lg:justify-center lg:[--top10-gap:20px] xl:[--top10-gap:28px] 2xl:[--top10-gap:36px] lg:gap-x-[var(--top10-gap)] lg:gap-y-10 xl:gap-y-12 2xl:gap-y-14 xl:w-[min(calc(100vw-3rem),1680px)] xl:relative xl:left-1/2 xl:-translate-x-1/2">
+      {/* Cards Row (phone horizontal carousel) / Grid (tablet) / Flex Wrap (desktop) */}
+      <div className="flex flex-row overflow-x-auto snap-x snap-mandatory gap-3 overscroll-x-contain no-scrollbar -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-1 sm:gap-2 sm:overflow-visible sm:snap-none sm:overscroll-x-auto lg:flex lg:flex-wrap lg:justify-center lg:[--top10-gap:20px] xl:[--top10-gap:28px] 2xl:[--top10-gap:36px] lg:gap-x-[var(--top10-gap)] lg:gap-y-10 xl:gap-y-12 2xl:gap-y-14 xl:w-[min(calc(100vw-3rem),1680px)] xl:relative xl:left-1/2 xl:-translate-x-1/2">
         {slots.map(({ rank, item }, index) => {
           if (!item) {
             const theme = PLACEHOLDER_THEMES[(rank - 1) % PLACEHOLDER_THEMES.length];
@@ -108,40 +108,38 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                 key={`${month}-placeholder-${rank}`}
                 role="group"
                 aria-label={`Top 10 spot ${rank}: not announced yet`}
-                className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161616] border border-white dark:border-[#161616] p-3 sm:p-4 min-w-0 lg:w-[calc((100%-3*var(--top10-gap))/4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:p-0 lg:rounded-none"
+                className="shrink-0 w-[82vw] max-w-[340px] snap-start rounded-none bg-transparent border-0 p-0 min-w-0 sm:shrink sm:w-auto sm:max-w-none sm:rounded-3xl sm:bg-white sm:dark:bg-[#161616] sm:border sm:border-white sm:dark:border-[#161616] sm:p-4 lg:w-[calc((100%-3*var(--top10-gap))/4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:p-0 lg:rounded-none"
               >
                 <div aria-hidden="true">
-                  {/* Phone Placeholder (< 640px): 2 rows */}
-                  <div className="sm:hidden space-y-2 min-w-0">
-                    <div className="flex items-center gap-2 min-w-0">
+                  {/* Phone Placeholder (< 640px): big thumbnail on top, logo + skeleton lines below */}
+                  <div className="sm:hidden min-w-0">
+                    <div
+                      className={`relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-[#2a2a2a] bg-gradient-to-br ${theme.cover} flex items-center justify-center shadow-2xs`}
+                    >
+                      <span className="pointer-events-none absolute -top-6 -left-6 w-24 h-24 rounded-full bg-white/25 dark:bg-white/10" />
+                      <span className="pointer-events-none absolute -bottom-8 -right-4 w-28 h-28 rounded-full bg-white/20 dark:bg-white/10" />
+                      <span className="relative text-white text-4xl font-bold select-none">
+                        ?
+                      </span>
+                    </div>
+
+                    <div className="flex items-start gap-2.5 mt-3 min-w-0">
                       <span
                         aria-hidden="true"
-                        className="text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0"
+                        data-rank-badge="true"
+                        className="w-7 h-7 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold flex items-center justify-center shrink-0 tabular-nums"
                       >
                         {rank}
                       </span>
                       <div
-                        className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ${theme.logoBg} ${theme.logoText}`}
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-base shrink-0 ${theme.logoBg} ${theme.logoText}`}
                       >
                         ?
                       </div>
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        <div className="h-3.5 w-3/4 rounded-full bg-slate-200 dark:bg-white/15" />
-                        <div className="h-2.5 w-1/2 rounded-full bg-slate-200 dark:bg-white/15" />
+                      <div className="min-w-0 flex-1 space-y-2 pt-1 min-h-[3.75rem]">
+                        <div className="h-4 w-3/4 rounded-full bg-slate-200 dark:bg-white/15" />
+                        <div className="h-3.5 w-1/2 rounded-full bg-slate-200 dark:bg-white/15" />
                       </div>
-                      <div
-                        className={`relative w-[72px] h-12 rounded-lg overflow-hidden bg-gradient-to-br ${theme.cover} flex items-center justify-center shrink-0`}
-                      >
-                        <span className="pointer-events-none absolute -top-3 -left-3 w-10 h-10 rounded-full bg-white/25 dark:bg-white/10" />
-                        <span className="pointer-events-none absolute -bottom-4 -right-2 w-12 h-12 rounded-full bg-white/20 dark:bg-white/10" />
-                        <span className="relative text-white text-lg font-bold select-none">
-                          ?
-                        </span>
-                      </div>
-                    </div>
-                    <div className="space-y-1.5 pt-0.5">
-                      <div className="h-3 w-5/6 rounded-full bg-slate-200 dark:bg-white/15" />
-                      <div className="h-3 w-2/3 rounded-full bg-slate-200 dark:bg-white/15" />
                     </div>
                   </div>
 
@@ -221,14 +219,31 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
               key={`${month}-${item.slug}-${item.rank}`}
               href={`/startup/${item.slug}`}
               aria-label={`Rank ${item.rank}: ${item.name}`}
-              className="group block rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161616] border border-white dark:border-[#161616] hover:bg-slate-50 dark:hover:bg-[#1c1c1c] hover:border-slate-50 dark:hover:border-[#1c1c1c] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 p-3 sm:p-4 min-w-0 lg:w-[calc((100%-3*var(--top10-gap))/4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:hover:bg-transparent lg:dark:hover:bg-transparent lg:hover:border-0 lg:dark:hover:border-0 lg:p-0 lg:rounded-none lg:focus-visible:rounded-2xl lg:focus-visible:ring-offset-2"
+              className="group block shrink-0 w-[82vw] max-w-[340px] snap-start rounded-none bg-transparent border-0 p-0 min-w-0 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:rounded-2xl focus-visible:ring-offset-2 sm:shrink sm:w-auto sm:max-w-none sm:rounded-3xl sm:bg-white sm:dark:bg-[#161616] sm:border sm:border-white sm:dark:border-[#161616] sm:hover:bg-slate-50 sm:dark:hover:bg-[#1c1c1c] sm:hover:border-slate-50 sm:dark:hover:border-[#1c1c1c] sm:p-4 sm:focus-visible:rounded-3xl sm:focus-visible:ring-offset-0 lg:w-[calc((100%-3*var(--top10-gap))/4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:hover:bg-transparent lg:dark:hover:bg-transparent lg:hover:border-0 lg:dark:hover:border-0 lg:p-0 lg:rounded-none lg:focus-visible:rounded-2xl lg:focus-visible:ring-offset-2"
             >
-              {/* Phone Layout (< 640px): 2 rows */}
-              <div className="sm:hidden space-y-2 min-w-0">
-                <div className="flex items-center gap-2 min-w-0">
+              {/* Phone Layout (< 640px): swipeable card with big image on top, rank + logo + text below */}
+              <div className="sm:hidden min-w-0">
+                <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-[#2a2a2a] shadow-2xs">
+                  {hasImage ? (
+                    <FittedImage
+                      src={rawImage!}
+                      alt={item.name}
+                      sizes="82vw"
+                    />
+                  ) : (
+                    <div
+                      className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${gradientClass} text-white`}
+                    >
+                      <ImageIcon className="w-6 h-6 opacity-90" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-start gap-2.5 mt-3 min-w-0">
                   <span
                     aria-hidden="true"
-                    className="text-sm font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0"
+                    data-rank-badge="true"
+                    className="w-7 h-7 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold flex items-center justify-center shrink-0 tabular-nums"
                   >
                     {item.rank}
                   </span>
@@ -242,10 +257,13 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                     size="sm"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+                    <h3 className="font-semibold text-base text-slate-900 dark:text-white line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                       {item.name}
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 min-w-0 mt-0.5">
+                    </h3>
+                    <p className="text-sm leading-snug text-slate-600 dark:text-slate-400 line-clamp-2 break-words [overflow-wrap:anywhere] min-h-[2.5rem] mt-0.5">
+                      {item.description}
+                    </p>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1.5 min-w-0">
                       <span className="truncate">{item.category}</span>
                       <span aria-hidden="true" className="shrink-0">
                         ·
@@ -261,34 +279,13 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                       >
                         <CountryFlag
                           code={item.countryCode}
-                          className="text-xs"
+                          className="text-sm"
                         />
                         <span>{shortCountry}</span>
                       </span>
                     </div>
                   </div>
-                  <div
-                    className="relative w-[72px] h-12 rounded-lg overflow-hidden border border-slate-200/80 dark:border-white/10 shrink-0 shadow-2xs"
-                    aria-hidden="true"
-                  >
-                    {hasImage ? (
-                      <FittedImage
-                        src={rawImage!}
-                        alt={item.name}
-                        sizes="72px"
-                      />
-                    ) : (
-                      <div
-                        className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${gradientClass} text-white`}
-                      >
-                        <ImageIcon className="w-4 h-4 opacity-90" />
-                      </div>
-                    )}
-                  </div>
                 </div>
-                <p className="text-xs leading-snug text-slate-600 dark:text-slate-400 break-words [overflow-wrap:anywhere] line-clamp-2">
-                  {item.description}
-                </p>
               </div>
 
               {/* Tablet Layout (640px - 1023px): single row */}
