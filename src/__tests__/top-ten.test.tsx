@@ -414,7 +414,13 @@ describe("TopTenLeaderboard Component", () => {
     expect(screen.queryByText(/Know your place in the Top 10/i)).toBeNull();
     expect(screen.queryByText(/Explore the startups listing/i)).toBeNull();
     expect(container.querySelector("a[href='#startup-list']")).toBeNull();
-    const gridContainer = container.querySelector("div.grid");
+    const gridContainer = container.querySelector('section[aria-label="Top 10 startups"] > div');
+    expect(gridContainer?.className).toContain("overflow-x-auto");
+    expect(gridContainer?.className).toContain("snap-x");
+    expect(gridContainer?.className).toContain("snap-mandatory");
+    expect(gridContainer?.className).toContain("overscroll-x-contain");
+    expect(gridContainer?.className).toContain("no-scrollbar");
+    expect(gridContainer?.className).toContain("sm:grid");
     expect(gridContainer?.className).toContain("lg:flex");
     expect(gridContainer?.className).toContain("lg:flex-wrap");
     expect(gridContainer?.className).toContain("lg:justify-center");
@@ -428,12 +434,17 @@ describe("TopTenLeaderboard Component", () => {
     const cardLinks = container.querySelectorAll("a[href^='/startup/']");
     expect(cardLinks).toHaveLength(10);
     cardLinks.forEach((link) => {
+      expect(link.className).toContain("w-[82vw]");
+      expect(link.className).toContain("max-w-[340px]");
+      expect(link.className).toContain("snap-start");
+      expect(link.className).toContain("shrink-0");
+      expect(link.className).toContain("bg-transparent");
+      expect(link.className).toContain("sm:bg-white");
+      expect(link.className).toContain("sm:p-4");
       expect(link.className).toContain("lg:w-[calc((100%-3*var(--top10-gap))/4)]");
       expect(link.className).toContain("lg:bg-transparent");
       expect(link.className).toContain("lg:border-0");
       expect(link.className).toContain("lg:p-0");
-      expect(link.className).toContain("bg-white");
-      expect(link.className).toContain("p-3");
     });
   });
 
@@ -444,6 +455,9 @@ describe("TopTenLeaderboard Component", () => {
     const placeholders = container.querySelectorAll('[role="group"][aria-label^="Top 10 spot"]');
     expect(placeholders).toHaveLength(10);
     placeholders.forEach((card) => {
+      expect(card.className).toContain("w-[82vw]");
+      expect(card.className).toContain("max-w-[340px]");
+      expect(card.className).toContain("snap-start");
       expect(card.className).toContain("lg:w-[calc((100%-3*var(--top10-gap))/4)]");
       expect(card.querySelector(".sm\\:hidden")).toBeTruthy();
       expect(card.querySelector(".hidden.sm\\:flex.lg\\:hidden")).toBeTruthy();
@@ -480,7 +494,12 @@ describe("TopTenLeaderboard Component", () => {
     expect(tabletWrapper).toBeTruthy();
     expect(desktopWrapper).toBeTruthy();
 
-    // Phone and tablet wrappers retain short country name ("UAE")
+    // Phone wrapper has big image on top, rank badge, name, description, and short country name ("UAE")
+    const phoneBadge = phoneWrapper?.querySelector('[data-rank-badge="true"]');
+    expect(phoneBadge?.textContent).toBe("1");
+    expect(phoneBadge?.getAttribute("aria-hidden")).toBe("true");
+    expect(phoneWrapper?.textContent).toContain("Desert AI");
+    expect(phoneWrapper?.textContent).toContain("Building AI infrastructure in the Gulf.");
     expect(phoneWrapper?.textContent).toContain("UAE");
     expect(tabletWrapper?.textContent).toContain("UAE");
 
@@ -537,7 +556,9 @@ describe("TopTenLeaderboard Component", () => {
       const phoneWrapper = card.querySelector("div.sm\\:hidden");
       const tabletWrapper = card.querySelector("div.hidden.sm\\:flex.lg\\:hidden");
       const desktopWrapper = card.querySelector("div.hidden.lg\\:block");
-      expect(phoneWrapper?.textContent).toContain(expectedRank);
+      const phoneBadge = phoneWrapper?.querySelector('[data-rank-badge="true"]');
+      expect(phoneBadge?.textContent).toBe(expectedRank);
+      expect(phoneBadge?.getAttribute("aria-hidden")).toBe("true");
       expect(tabletWrapper?.textContent).toContain(expectedRank);
       const desktopBadge = desktopWrapper?.querySelector('[data-rank-badge="true"]');
       expect(desktopBadge?.textContent).toBe(expectedRank);
@@ -555,10 +576,12 @@ describe("TopTenLeaderboard Component", () => {
       const tabletWrapper = link.querySelector("div.hidden.sm\\:flex.lg\\:hidden");
       const desktopWrapper = link.querySelector("div.hidden.lg\\:block");
 
-      expect(phoneWrapper?.textContent).toContain(expectedRank);
+      const phoneBadge = phoneWrapper?.querySelector('[data-rank-badge="true"]');
+      expect(phoneBadge?.textContent).toBe(expectedRank);
+      expect(phoneBadge?.getAttribute("aria-hidden")).toBe("true");
       expect(tabletWrapper?.textContent).toContain(expectedRank);
       if (rank < 10) {
-        expect(phoneWrapper?.textContent).not.toContain(`0${rank}`);
+        expect(phoneBadge?.textContent).not.toBe(`0${rank}`);
         expect(tabletWrapper?.textContent).not.toContain(`0${rank}`);
       }
       const desktopBadge = desktopWrapper?.querySelector('[data-rank-badge="true"]');
@@ -577,7 +600,7 @@ describe("TopTenLeaderboard Component", () => {
       <TopTenLeaderboard items={partialItems} month="2026-11-01" />
     );
 
-    const grid = container.querySelector("div.grid")!;
+    const grid = container.querySelector('section[aria-label="Top 10 startups"] > div')!;
     expect(grid.children).toHaveLength(10);
     expect(grid.children[0].tagName).toBe("A");
     expect(grid.children[0].getAttribute("href")).toBe("/startup/first-one");
