@@ -161,7 +161,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </section>
 
         {/* Top 10 Leaderboard for selected month */}
-        <TopTenLeaderboard items={topTenItems} month={activeMonth} />
+        <TopTenLeaderboard
+          items={topTenItems}
+          month={activeMonth}
+          showBeFirstMessage={activeMonth === currentEasternMonth}
+        />
 
         {/* Startup List Heading */}
         <h2 className="mt-10 sm:mt-12 mb-6 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white text-center">

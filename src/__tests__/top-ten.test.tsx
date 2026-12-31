@@ -407,7 +407,7 @@ describe("TopTenLeaderboard Component", () => {
       logoColor: "#2563EB",
     }));
 
-  it("uses centered flex wrap 4-column desktop container and quarter-width cards without lg:grid-flow-col or 'Know your place in the Top 10' heading", () => {
+  it("uses centered flex wrap 5-column desktop container and fifth-width cards without lg:grid-flow-col or 'Know your place in the Top 10' heading", () => {
     const { container } = render(
       <TopTenLeaderboard items={makeItems(10)} month="2026-11-01" />
     );
@@ -441,14 +441,14 @@ describe("TopTenLeaderboard Component", () => {
       expect(link.className).toContain("bg-transparent");
       expect(link.className).toContain("sm:bg-white");
       expect(link.className).toContain("sm:p-4");
-      expect(link.className).toContain("lg:w-[calc((100%-3*var(--top10-gap))/4)]");
+      expect(link.className).toContain("lg:w-[calc((100%-4*var(--top10-gap))/5)]");
       expect(link.className).toContain("lg:bg-transparent");
       expect(link.className).toContain("lg:border-0");
       expect(link.className).toContain("lg:p-0");
     });
   });
 
-  it("uses the shared gap variable and /4 width formula on placeholder cards too, leaving phone and tablet classes unchanged", () => {
+  it("uses the shared gap variable and /5 width formula on placeholder cards too, leaving phone and tablet classes unchanged", () => {
     const { container } = render(
       <TopTenLeaderboard items={[]} month="2026-11-01" />
     );
@@ -458,10 +458,45 @@ describe("TopTenLeaderboard Component", () => {
       expect(card.className).toContain("w-[82vw]");
       expect(card.className).toContain("max-w-[340px]");
       expect(card.className).toContain("snap-start");
-      expect(card.className).toContain("lg:w-[calc((100%-3*var(--top10-gap))/4)]");
+      expect(card.className).toContain("lg:w-[calc((100%-4*var(--top10-gap))/5)]");
       expect(card.querySelector(".sm\\:hidden")).toBeTruthy();
       expect(card.querySelector(".hidden.sm\\:flex.lg\\:hidden")).toBeTruthy();
     });
+  });
+
+  it("shows 'Be the first featured' message only when showBeFirstMessage is true and no startups are announced", () => {
+    const { rerender } = render(
+      <TopTenLeaderboard items={[]} month="2026-12-01" showBeFirstMessage={true} />
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Be the first featured" })
+    ).toBeDefined();
+    expect(
+      screen.getByText(
+        "No startup has been featured in this month's Top 10 yet. List your startup now for a chance to take a spot."
+      )
+    ).toBeDefined();
+    const ctaLink = screen.getByRole("link", { name: "List your startup" });
+    expect(ctaLink.getAttribute("href")).toBe("/submit");
+
+    // Absent when prop is false
+    rerender(
+      <TopTenLeaderboard items={[]} month="2026-11-01" showBeFirstMessage={false} />
+    );
+    expect(screen.queryByText("Be the first featured")).toBeNull();
+    expect(screen.queryByRole("link", { name: "List your startup" })).toBeNull();
+
+    // Absent when at least one startup is announced
+    rerender(
+      <TopTenLeaderboard
+        items={makeItems(1)}
+        month="2026-12-01"
+        showBeFirstMessage={true}
+      />
+    );
+    expect(screen.queryByText("Be the first featured")).toBeNull();
+    expect(screen.queryByRole("link", { name: "List your startup" })).toBeNull();
   });
 
   it("renders separate phone, tablet (with lg:hidden), and desktop big-thumbnail layouts with flag-only meta on desktop", () => {
