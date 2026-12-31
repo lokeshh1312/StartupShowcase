@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Image as ImageIcon } from "lucide-react";
+import { Image as ImageIcon, Trophy } from "lucide-react";
 import { FittedImage } from "@/components/common/fitted-image";
 import { StartupLogo } from "@/components/common/startup-logo";
 import { CountryFlag } from "@/components/common/country-flag";
@@ -13,6 +13,7 @@ import type { TopTenItem } from "@/server/top-ten";
 interface TopTenLeaderboardProps {
   items: TopTenItem[];
   month?: string;
+  showBeFirstMessage?: boolean;
 }
 
 const fallbackGradients = [
@@ -88,15 +89,46 @@ const PLACEHOLDER_THEMES = [
   },
 ] as const;
 
-export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps) {
+export function TopTenLeaderboard({
+  items,
+  month = "",
+  showBeFirstMessage = false,
+}: TopTenLeaderboardProps) {
   const slots = Array.from({ length: 10 }, (_, idx) => {
     const rank = idx + 1;
     const item = items.find((i) => i.rank === rank) ?? null;
     return { rank, item };
   });
+  const showBeFirstBanner =
+    showBeFirstMessage && !slots.some((slot) => slot.item !== null);
 
   return (
     <section aria-label="Top 10 startups" className="w-full mt-5">
+      {showBeFirstBanner && (
+        <div
+          data-testid="top-ten-be-first"
+          className="mx-auto mb-5 sm:mb-6 max-w-2xl rounded-2xl border border-slate-200 dark:border-[#2a2a2a] bg-white dark:bg-[#161616] px-4 py-4 sm:px-6 sm:py-5 text-center shadow-2xs"
+        >
+          <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-orange-50 dark:bg-orange-950/60 text-[#ff6600]">
+            <Trophy className="h-4.5 w-4.5" aria-hidden="true" />
+          </div>
+          <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            Be the first featured
+          </h3>
+          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
+            No startup has been featured in this month&apos;s Top 10 yet. List your startup now for a chance to take a spot.
+          </p>
+          <div className="mt-3.5 flex justify-center">
+            <Link
+              href="/submit"
+              className="inline-flex w-full max-w-xs sm:w-auto items-center justify-center rounded-full bg-[#ff6600] hover:bg-[#e65c00] px-5 py-2 text-sm font-bold text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6600] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616]"
+            >
+              List your startup
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Cards Row (phone horizontal carousel) / Grid (tablet) / Flex Wrap (desktop) */}
       <div className="flex flex-row overflow-x-auto snap-x snap-mandatory gap-3 overscroll-x-contain no-scrollbar -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-1 sm:gap-2 sm:overflow-visible sm:snap-none sm:overscroll-x-auto lg:flex lg:flex-wrap lg:justify-center lg:[--top10-gap:20px] xl:[--top10-gap:28px] 2xl:[--top10-gap:36px] lg:gap-x-[var(--top10-gap)] lg:gap-y-10 xl:gap-y-12 2xl:gap-y-14 xl:w-[min(calc(100vw-3rem),1680px)] xl:relative xl:left-1/2 xl:-translate-x-1/2">
         {slots.map(({ rank, item }, index) => {
@@ -108,7 +140,7 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                 key={`${month}-placeholder-${rank}`}
                 role="group"
                 aria-label={`Top 10 spot ${rank}: not announced yet`}
-                className="shrink-0 w-[82vw] max-w-[340px] snap-start rounded-none bg-transparent border-0 p-0 min-w-0 sm:shrink sm:w-auto sm:max-w-none sm:rounded-3xl sm:bg-white sm:dark:bg-[#161616] sm:border sm:border-white sm:dark:border-[#161616] sm:p-4 lg:w-[calc((100%-3*var(--top10-gap))/4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:p-0 lg:rounded-none"
+                className="shrink-0 w-[82vw] max-w-[340px] snap-start rounded-none bg-transparent border-0 p-0 min-w-0 sm:shrink sm:w-auto sm:max-w-none sm:rounded-3xl sm:bg-white sm:dark:bg-[#161616] sm:border sm:border-white sm:dark:border-[#161616] sm:p-4 lg:w-[calc((100%-4*var(--top10-gap))/5)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:p-0 lg:rounded-none"
               >
                 <div aria-hidden="true">
                   {/* Phone Placeholder (< 640px): big thumbnail on top, logo + skeleton lines below */}
@@ -183,22 +215,22 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                       </span>
                     </div>
 
-                    <div className="flex items-start gap-3 mt-3 min-w-0">
+                    <div className="flex items-start gap-2 xl:gap-2.5 2xl:gap-3 mt-3 min-w-0">
                       <span
                         aria-hidden="true"
                         data-rank-badge="true"
-                        className="w-7 h-7 xl:w-8 xl:h-8 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs xl:text-sm font-bold flex items-center justify-center shrink-0 tabular-nums"
+                        className="w-6 h-6 xl:w-7 xl:h-7 2xl:w-8 2xl:h-8 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-[11px] xl:text-xs 2xl:text-sm font-bold flex items-center justify-center shrink-0 tabular-nums"
                       >
                         {rank}
                       </span>
                       <div
-                        className={`w-10 h-10 xl:w-11 xl:h-11 rounded-lg xl:rounded-xl flex items-center justify-center font-bold text-base shrink-0 ${theme.logoBg} ${theme.logoText}`}
+                        className={`w-8 h-8 xl:w-10 xl:h-10 2xl:w-11 2xl:h-11 rounded-lg xl:rounded-xl flex items-center justify-center font-bold text-sm xl:text-base shrink-0 ${theme.logoBg} ${theme.logoText}`}
                       >
                         ?
                       </div>
                       <div className="min-w-0 flex-1 space-y-2 pt-1 min-h-[3.75rem]">
-                        <div className="h-4 xl:h-[18px] w-3/4 xl:w-4/5 rounded-full bg-slate-200 dark:bg-white/15" />
-                        <div className="h-3.5 xl:h-4 w-1/2 xl:w-3/5 rounded-full bg-slate-200 dark:bg-white/15" />
+                        <div className="h-3.5 xl:h-4 2xl:h-[18px] w-3/4 xl:w-4/5 rounded-full bg-slate-200 dark:bg-white/15" />
+                        <div className="h-3 xl:h-3.5 2xl:h-4 w-1/2 xl:w-3/5 rounded-full bg-slate-200 dark:bg-white/15" />
                       </div>
                     </div>
                   </div>
@@ -219,7 +251,7 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
               key={`${month}-${item.slug}-${item.rank}`}
               href={`/startup/${item.slug}`}
               aria-label={`Rank ${item.rank}: ${item.name}`}
-              className="group block shrink-0 w-[82vw] max-w-[340px] snap-start rounded-none bg-transparent border-0 p-0 min-w-0 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:rounded-2xl focus-visible:ring-offset-2 sm:shrink sm:w-auto sm:max-w-none sm:rounded-3xl sm:bg-white sm:dark:bg-[#161616] sm:border sm:border-white sm:dark:border-[#161616] sm:hover:bg-slate-50 sm:dark:hover:bg-[#1c1c1c] sm:hover:border-slate-50 sm:dark:hover:border-[#1c1c1c] sm:p-4 sm:focus-visible:rounded-3xl sm:focus-visible:ring-offset-0 lg:w-[calc((100%-3*var(--top10-gap))/4)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:hover:bg-transparent lg:dark:hover:bg-transparent lg:hover:border-0 lg:dark:hover:border-0 lg:p-0 lg:rounded-none lg:focus-visible:rounded-2xl lg:focus-visible:ring-offset-2"
+              className="group block shrink-0 w-[82vw] max-w-[340px] snap-start rounded-none bg-transparent border-0 p-0 min-w-0 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:rounded-2xl focus-visible:ring-offset-2 sm:shrink sm:w-auto sm:max-w-none sm:rounded-3xl sm:bg-white sm:dark:bg-[#161616] sm:border sm:border-white sm:dark:border-[#161616] sm:hover:bg-slate-50 sm:dark:hover:bg-[#1c1c1c] sm:hover:border-slate-50 sm:dark:hover:border-[#1c1c1c] sm:p-4 sm:focus-visible:rounded-3xl sm:focus-visible:ring-offset-0 lg:w-[calc((100%-4*var(--top10-gap))/5)] lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:dark:border-0 lg:hover:bg-transparent lg:dark:hover:bg-transparent lg:hover:border-0 lg:dark:hover:border-0 lg:p-0 lg:rounded-none lg:focus-visible:rounded-2xl lg:focus-visible:ring-offset-2"
             >
               {/* Phone Layout (< 640px): swipeable card with big image on top, rank + logo + text below */}
               <div className="sm:hidden min-w-0">
@@ -364,7 +396,7 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                     <FittedImage
                       src={rawImage!}
                       alt={item.name}
-                      sizes="(min-width: 1536px) 393px, (min-width: 1280px) 350px, 232px"
+                      sizes="(min-width: 1536px) 307px, (min-width: 1280px) 275px, 180px"
                       className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none"
                     />
                   ) : (
@@ -377,11 +409,11 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
 
                 </div>
 
-                <div className="flex items-start gap-3 mt-3 min-w-0">
+                <div className="flex items-start gap-2 xl:gap-2.5 2xl:gap-3 mt-3 min-w-0">
                   <span
                     aria-hidden="true"
                     data-rank-badge="true"
-                    className="w-7 h-7 xl:w-8 xl:h-8 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs xl:text-sm font-bold flex items-center justify-center shrink-0 tabular-nums"
+                    className="w-6 h-6 xl:w-7 xl:h-7 2xl:w-8 2xl:h-8 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-[11px] xl:text-xs 2xl:text-sm font-bold flex items-center justify-center shrink-0 tabular-nums"
                   >
                     {item.rank}
                   </span>
@@ -391,17 +423,17 @@ export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps)
                     logoType={item.logoType}
                     logoColor={item.logoColor}
                     logoUrl={item.thumbnail || undefined}
-                    className="!w-10 !h-10 xl:!w-11 xl:!h-11 !rounded-lg xl:!rounded-xl !p-2 text-sm xl:text-base shrink-0"
+                    className="!w-8 !h-8 xl:!w-10 xl:!h-10 2xl:!w-11 2xl:!h-11 !rounded-lg xl:!rounded-xl !p-1.5 xl:!p-2 text-xs xl:text-sm 2xl:text-base shrink-0"
                     size="sm"
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-base 2xl:text-lg text-slate-900 dark:text-white line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                    <h3 className="font-semibold text-sm xl:text-base 2xl:text-lg text-slate-900 dark:text-white line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                       {item.name}
                     </h3>
-                    <p className="text-sm leading-snug text-slate-600 dark:text-slate-400 line-clamp-2 break-words [overflow-wrap:anywhere] min-h-[2.5rem] mt-0.5">
+                    <p className="text-xs xl:text-sm leading-snug text-slate-600 dark:text-slate-400 line-clamp-2 break-words [overflow-wrap:anywhere] min-h-[2.25rem] xl:min-h-[2.5rem] mt-0.5">
                       {item.description}
                     </p>
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1.5 min-w-0">
+                    <div className="flex items-center gap-1 xl:gap-1.5 text-[11px] xl:text-xs text-slate-500 dark:text-slate-400 mt-1.5 min-w-0">
                       <span className="truncate">{item.category}</span>
                       <span aria-hidden="true" className="shrink-0">
                         ·
