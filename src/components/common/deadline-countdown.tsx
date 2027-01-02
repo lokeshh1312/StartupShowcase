@@ -1,4 +1,4 @@
-// TEMPORARY: remove after the 10 Jan 2027 results announcement
+// TEMPORARY: remove after the 10 Feb 2027 results announcement
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";

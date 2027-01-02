@@ -16,30 +16,30 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("promo-banner helpers", () => {
-  it("isPromoBannerActive returns true during December 2026 and through 10 Jan 2027 EST", () => {
+  it("isPromoBannerActive returns true during January 2027 and through 10 Feb 2027 EST", () => {
     expect(
-      promoConfig.isPromoBannerActive(new Date("2026-12-05T12:00:00Z"))
+      promoConfig.isPromoBannerActive(new Date("2027-01-05T12:00:00Z"))
     ).toBe(true);
     expect(
-      promoConfig.isPromoBannerActive(new Date("2027-01-10T23:00:00-05:00"))
+      promoConfig.isPromoBannerActive(new Date("2027-02-10T23:00:00-05:00"))
     ).toBe(true);
     expect(
-      promoConfig.isPromoBannerActive(new Date("2027-01-10T23:59:59-05:00"))
+      promoConfig.isPromoBannerActive(new Date("2027-02-10T23:59:59-05:00"))
     ).toBe(true);
   });
 
-  it("isPromoBannerActive returns false after 2027-01-10T23:59:59-05:00", () => {
+  it("isPromoBannerActive returns false after 2027-02-10T23:59:59-05:00", () => {
     expect(
-      promoConfig.isPromoBannerActive(new Date("2027-01-11T00:00:00-05:00"))
+      promoConfig.isPromoBannerActive(new Date("2027-02-11T00:00:00-05:00"))
     ).toBe(false);
   });
 
   it("isGrantDeadlinePassed returns false before/at deadline and true after", () => {
     expect(
-      promoConfig.isGrantDeadlinePassed(new Date("2026-12-31T23:59:58-05:00"))
+      promoConfig.isGrantDeadlinePassed(new Date("2027-01-31T23:59:58-05:00"))
     ).toBe(false);
     expect(
-      promoConfig.isGrantDeadlinePassed(new Date("2027-01-01T00:00:00-05:00"))
+      promoConfig.isGrantDeadlinePassed(new Date("2027-02-01T00:00:00-05:00"))
     ).toBe(true);
   });
 });
@@ -47,7 +47,7 @@ describe("promo-banner helpers", () => {
 describe("PromoBanner Component", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-05T12:00:00Z"));
+    vi.setSystemTime(new Date("2027-01-05T12:00:00Z"));
     currentPathname = "/";
     document.body.style.overflow = "";
     sessionStorage.clear();
@@ -213,8 +213,8 @@ describe("PromoBanner Component", () => {
   });
 
   it("is not rendered when current time is after the end date", () => {
-    // End date is 2027-01-10T23:59:59-05:00 (2027-01-11T04:59:59Z)
-    vi.setSystemTime(new Date("2027-01-11T05:00:00Z"));
+    // End date is 2027-02-10T23:59:59-05:00 (2027-02-11T04:59:59Z)
+    vi.setSystemTime(new Date("2027-02-11T05:00:00Z"));
 
     render(<PromoBanner />);
 
@@ -225,8 +225,8 @@ describe("PromoBanner Component", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("renders closed deadline state between 1 Jan and 10 Jan 2027", () => {
-    vi.setSystemTime(new Date("2027-01-02T12:00:00Z"));
+  it("renders closed deadline state between 1 Feb and 10 Feb 2027", () => {
+    vi.setSystemTime(new Date("2027-02-02T12:00:00Z"));
 
     render(<PromoBanner />);
 
@@ -236,10 +236,10 @@ describe("PromoBanner Component", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeDefined();
-    expect(screen.getByText("Deadline ended: 31 December 2026")).toBeDefined();
+    expect(screen.getByText("Deadline ended: 31 January 2027")).toBeDefined();
     expect(
       screen.getByText(
-        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Feb 2027."
       )
     ).toBeDefined();
   });
@@ -254,7 +254,7 @@ describe("PromoBanner Component", () => {
       vi.advanceTimersByTime(1250);
     });
 
-    expect(screen.getByText("Deadline: 31 December 2026")).toBeDefined();
+    expect(screen.getByText("Deadline: 31 January 2027")).toBeDefined();
     expect(screen.queryByText(/Listing submissions are closed/)).toBeNull();
 
     // Advance 1s past the deadline
@@ -262,10 +262,10 @@ describe("PromoBanner Component", () => {
       vi.advanceTimersByTime(1000);
     });
 
-    expect(screen.getByText("Deadline ended: 31 December 2026")).toBeDefined();
+    expect(screen.getByText("Deadline ended: 31 January 2027")).toBeDefined();
     expect(
       screen.getByText(
-        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Feb 2027."
       )
     ).toBeDefined();
   });
@@ -280,10 +280,10 @@ describe("PromoBanner Component", () => {
     const chipsContainer = screen.getByTestId("deadline-chips");
     expect(chipsContainer.className).toContain("min-[340px]:flex-row");
     expect(chipsContainer.className).not.toContain("sm:flex-row");
-    expect(chipsContainer.textContent).toContain("Deadline: 31 December 2026");
-    expect(chipsContainer.textContent).toContain("Results: 10 Jan 2027");
+    expect(chipsContainer.textContent).toContain("Deadline: 31 January 2027");
+    expect(chipsContainer.textContent).toContain("Results: 10 Feb 2027");
     expect(chipsContainer.textContent).toContain(
-      "Result Announcement: 10 Jan 2027"
+      "Result Announcement: 10 Feb 2027"
     );
   });
 
@@ -308,7 +308,7 @@ describe("PromoBanner Component", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("renders December 2026 content before deadline without closed notice", () => {
+  it("renders January 2027 content before deadline without closed notice", () => {
     render(<PromoBanner />);
 
     act(() => {
@@ -319,7 +319,7 @@ describe("PromoBanner Component", () => {
     expect(dialog).toBeDefined();
 
     // Top pill
-    expect(screen.getByText("December 2026")).toBeDefined();
+    expect(screen.getByText("January 2027")).toBeDefined();
 
     // Heading
     expect(
@@ -345,11 +345,11 @@ describe("PromoBanner Component", () => {
     expect(screen.queryByText("$10K")).toBeNull();
 
     // Two chips (both desktop and phone results text exist in DOM)
-    expect(screen.getByText("Deadline: 31 December 2026")).toBeDefined();
+    expect(screen.getByText("Deadline: 31 January 2027")).toBeDefined();
     expect(
-      screen.getByText("Result Announcement: 10 Jan 2027")
+      screen.getByText("Result Announcement: 10 Feb 2027")
     ).toBeDefined();
-    expect(screen.getByText("Results: 10 Jan 2027")).toBeDefined();
+    expect(screen.getByText("Results: 10 Feb 2027")).toBeDefined();
 
     // Closed notice is NOT present before deadline
     expect(screen.queryByText(/Listing submissions are closed/)).toBeNull();
@@ -376,9 +376,9 @@ describe("PromoBanner Component", () => {
     expect(
       screen.getByText("Top 10 Startups of the month to be Shortlisted")
     ).toBeDefined();
-    expect(screen.getByText("Deadline: 31 December 2026")).toBeDefined();
+    expect(screen.getByText("Deadline: 31 January 2027")).toBeDefined();
     expect(
-      screen.getByText("Result Announcement: 10 Jan 2027")
+      screen.getByText("Result Announcement: 10 Feb 2027")
     ).toBeDefined();
   });
 

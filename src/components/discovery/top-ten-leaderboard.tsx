@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Image as ImageIcon, Trophy } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import { FittedImage } from "@/components/common/fitted-image";
 import { StartupLogo } from "@/components/common/startup-logo";
 import { CountryFlag } from "@/components/common/country-flag";
@@ -13,7 +13,6 @@ import type { TopTenItem } from "@/server/top-ten";
 interface TopTenLeaderboardProps {
   items: TopTenItem[];
   month?: string;
-  showBeFirstMessage?: boolean;
 }
 
 const fallbackGradients = [
@@ -89,46 +88,15 @@ const PLACEHOLDER_THEMES = [
   },
 ] as const;
 
-export function TopTenLeaderboard({
-  items,
-  month = "",
-  showBeFirstMessage = false,
-}: TopTenLeaderboardProps) {
+export function TopTenLeaderboard({ items, month = "" }: TopTenLeaderboardProps) {
   const slots = Array.from({ length: 10 }, (_, idx) => {
     const rank = idx + 1;
     const item = items.find((i) => i.rank === rank) ?? null;
     return { rank, item };
   });
-  const showBeFirstBanner =
-    showBeFirstMessage && !slots.some((slot) => slot.item !== null);
 
   return (
     <section aria-label="Top 10 startups" className="w-full mt-5">
-      {showBeFirstBanner && (
-        <div
-          data-testid="top-ten-be-first"
-          className="mx-auto mb-5 sm:mb-6 max-w-2xl rounded-2xl border border-slate-200 dark:border-[#2a2a2a] bg-white dark:bg-[#161616] px-4 py-4 sm:px-6 sm:py-5 text-center shadow-2xs"
-        >
-          <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-orange-50 dark:bg-orange-950/60 text-[#ff6600]">
-            <Trophy className="h-4.5 w-4.5" aria-hidden="true" />
-          </div>
-          <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Be the first featured
-          </h3>
-          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-            No startup has been featured in this month&apos;s Top 10 yet. List your startup now for a chance to take a spot.
-          </p>
-          <div className="mt-3.5 flex justify-center">
-            <Link
-              href="/submit"
-              className="inline-flex w-full max-w-xs sm:w-auto items-center justify-center rounded-full bg-[#ff6600] hover:bg-[#e65c00] px-5 py-2 text-sm font-bold text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6600] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616]"
-            >
-              List your startup
-            </Link>
-          </div>
-        </div>
-      )}
-
       {/* Cards Row (phone horizontal carousel) / Grid (tablet) / Flex Wrap (desktop) */}
       <div className="flex flex-row overflow-x-auto snap-x snap-mandatory gap-3 overscroll-x-contain no-scrollbar -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-1 sm:gap-2 sm:overflow-visible sm:snap-none sm:overscroll-x-auto lg:flex lg:flex-wrap lg:justify-center lg:[--top10-gap:20px] xl:[--top10-gap:28px] 2xl:[--top10-gap:36px] lg:gap-x-[var(--top10-gap)] lg:gap-y-10 xl:gap-y-12 2xl:gap-y-14 xl:w-[min(calc(100vw-3rem),1680px)] xl:relative xl:left-1/2 xl:-translate-x-1/2">
         {slots.map(({ rank, item }, index) => {

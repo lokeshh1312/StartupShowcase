@@ -25,7 +25,7 @@ import {
 } from "@/lib/seo";
 import { JsonLd } from "@/components/common/json-ld";
 import { HomeCounterBadge } from "@/components/common/home-counter-badge";
-// TEMPORARY: remove after the 10 Jan 2027 results announcement
+// TEMPORARY: remove after the 10 Feb 2027 results announcement
 import { DeadlineStrip } from "@/components/common/deadline-strip";
 import type { Metadata } from "next";
 
@@ -134,7 +134,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <div className="relative isolate min-h-screen">
-      {/* TEMPORARY: remove after the 10 Jan 2027 results announcement */}
+      {/* TEMPORARY: remove after the 10 Feb 2027 results announcement */}
       <DeadlineStrip />
 
       {/* Structured Data */}
@@ -161,11 +161,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </section>
 
         {/* Top 10 Leaderboard for selected month */}
-        <TopTenLeaderboard
-          items={topTenItems}
-          month={activeMonth}
-          showBeFirstMessage={activeMonth === currentEasternMonth}
-        />
+        <TopTenLeaderboard items={topTenItems} month={activeMonth} />
 
         {/* Startup List Heading */}
         <h2 className="mt-10 sm:mt-12 mb-6 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white text-center">
