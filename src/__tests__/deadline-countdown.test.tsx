@@ -19,9 +19,9 @@ import { DeadlineStrip } from "@/components/common/deadline-strip";
 
 describe("promo-banner deadline helpers", () => {
   it("exports expected US Eastern ISO constants", () => {
-    expect(GRANT_DEADLINE).toBe("2026-12-31T23:59:59-05:00");
-    expect(PROMO_BANNER_END).toBe("2027-01-10T23:59:59-05:00");
-    expect(PROMO_RESULTS_LABEL).toBe("10 Jan 2027");
+    expect(GRANT_DEADLINE).toBe("2027-01-31T23:59:59-05:00");
+    expect(PROMO_BANNER_END).toBe("2027-02-10T23:59:59-05:00");
+    expect(PROMO_RESULTS_LABEL).toBe("10 Feb 2027");
   });
 
   describe("getTimeLeft", () => {
@@ -93,12 +93,12 @@ describe("promo-banner deadline helpers", () => {
   });
 
   describe("isPromoBannerActive", () => {
-    it("stays active through 10 Jan 2027 Eastern and hides after", () => {
-      expect(isPromoBannerActive(new Date("2026-12-20T12:00:00Z"))).toBe(true);
-      expect(isPromoBannerActive(new Date("2027-01-10T23:00:00-05:00"))).toBe(
+    it("stays active through 10 Feb 2027 Eastern and hides after", () => {
+      expect(isPromoBannerActive(new Date("2027-01-20T12:00:00Z"))).toBe(true);
+      expect(isPromoBannerActive(new Date("2027-02-10T23:00:00-05:00"))).toBe(
         true
       );
-      expect(isPromoBannerActive(new Date("2027-01-11T00:00:00-05:00"))).toBe(
+      expect(isPromoBannerActive(new Date("2027-02-11T00:00:00-05:00"))).toBe(
         false
       );
     });
@@ -139,7 +139,7 @@ describe("DeadlineCountdown component", () => {
     expect(screen.getByTestId("deadline-countdown-closed")).toBeDefined();
     expect(
       screen.getByText(
-        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Feb 2027."
       )
     ).toBeDefined();
   });
@@ -162,7 +162,7 @@ describe("DeadlineCountdown component", () => {
     });
     expect(
       screen.getByText(
-        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Feb 2027."
       )
     ).toBeDefined();
   });
@@ -180,7 +180,7 @@ describe("DeadlineStrip component", () => {
   });
 
   it("shows countdown and List your startup link before deadline", () => {
-    vi.setSystemTime(new Date("2026-12-20T12:00:00Z"));
+    vi.setSystemTime(new Date("2027-01-20T12:00:00Z"));
 
     render(<DeadlineStrip />);
 
@@ -195,7 +195,7 @@ describe("DeadlineStrip component", () => {
   });
 
   it("shows closed message without Submit link after deadline", () => {
-    vi.setSystemTime(new Date("2027-01-05T12:00:00Z"));
+    vi.setSystemTime(new Date("2027-02-05T12:00:00Z"));
 
     render(<DeadlineStrip />);
 
@@ -204,7 +204,7 @@ describe("DeadlineStrip component", () => {
     expect(strip.className).toContain("mt-[30px]");
     expect(
       screen.getByText(
-        "Listing submissions are closed. Results will be announced on 10 Jan 2027."
+        "Listing submissions are closed. Results will be announced on 10 Feb 2027."
       )
     ).toBeDefined();
     expect(
@@ -212,8 +212,8 @@ describe("DeadlineStrip component", () => {
     ).toBeNull();
   });
 
-  it("is not rendered after 10 Jan 2027 Eastern", () => {
-    vi.setSystemTime(new Date("2027-01-11T05:00:00Z"));
+  it("is not rendered after 10 Feb 2027 Eastern", () => {
+    vi.setSystemTime(new Date("2027-02-11T05:00:00Z"));
 
     render(<DeadlineStrip />);
 
@@ -221,7 +221,7 @@ describe("DeadlineStrip component", () => {
   });
 
   it("is not rendered when isPromoBannerActive returns false", () => {
-    vi.setSystemTime(new Date("2026-12-20T12:00:00Z"));
+    vi.setSystemTime(new Date("2027-01-20T12:00:00Z"));
     vi.spyOn(promoConfig, "isPromoBannerActive").mockReturnValue(false);
 
     render(<DeadlineStrip />);

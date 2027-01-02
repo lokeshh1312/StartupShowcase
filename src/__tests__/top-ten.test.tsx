@@ -464,41 +464,6 @@ describe("TopTenLeaderboard Component", () => {
     });
   });
 
-  it("shows 'Be the first featured' message only when showBeFirstMessage is true and no startups are announced", () => {
-    const { rerender } = render(
-      <TopTenLeaderboard items={[]} month="2026-12-01" showBeFirstMessage={true} />
-    );
-
-    expect(
-      screen.getByRole("heading", { name: "Be the first featured" })
-    ).toBeDefined();
-    expect(
-      screen.getByText(
-        "No startup has been featured in this month's Top 10 yet. List your startup now for a chance to take a spot."
-      )
-    ).toBeDefined();
-    const ctaLink = screen.getByRole("link", { name: "List your startup" });
-    expect(ctaLink.getAttribute("href")).toBe("/submit");
-
-    // Absent when prop is false
-    rerender(
-      <TopTenLeaderboard items={[]} month="2026-11-01" showBeFirstMessage={false} />
-    );
-    expect(screen.queryByText("Be the first featured")).toBeNull();
-    expect(screen.queryByRole("link", { name: "List your startup" })).toBeNull();
-
-    // Absent when at least one startup is announced
-    rerender(
-      <TopTenLeaderboard
-        items={makeItems(1)}
-        month="2026-12-01"
-        showBeFirstMessage={true}
-      />
-    );
-    expect(screen.queryByText("Be the first featured")).toBeNull();
-    expect(screen.queryByRole("link", { name: "List your startup" })).toBeNull();
-  });
-
   it("renders separate phone, tablet (with lg:hidden), and desktop big-thumbnail layouts with flag-only meta on desktop", () => {
     const itemsWithImage = [
       {

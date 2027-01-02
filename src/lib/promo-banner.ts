@@ -1,11 +1,11 @@
-// TEMPORARY: remove after the 10 Jan 2027 results announcement
+// TEMPORARY: remove after the 10 Feb 2027 results announcement
 // To update for next month's campaign, only change the constants below.
 export const PROMO_BANNER_ENABLED = true;
-export const GRANT_DEADLINE = "2026-12-31T23:59:59-05:00";
-export const PROMO_BANNER_END = "2027-01-10T23:59:59-05:00";
-export const PROMO_MONTH_LABEL = "December 2026";
-export const PROMO_DEADLINE_LABEL = "31 December 2026";
-export const PROMO_RESULTS_LABEL = "10 Jan 2027";
+export const GRANT_DEADLINE = "2027-01-31T23:59:59-05:00";
+export const PROMO_BANNER_END = "2027-02-10T23:59:59-05:00";
+export const PROMO_MONTH_LABEL = "January 2027";
+export const PROMO_DEADLINE_LABEL = "31 January 2027";
+export const PROMO_RESULTS_LABEL = "10 Feb 2027";
 
 /**
  * Checks whether the promotional banner is active.

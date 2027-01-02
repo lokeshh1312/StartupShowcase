@@ -1,6 +1,6 @@
 "use client";
 
-// TEMPORARY: remove after the 10 Jan 2027 results announcement
+// TEMPORARY: remove after the 10 Feb 2027 results announcement
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
@@ -231,7 +231,7 @@ export function PromoBanner() {
 
         {/* Center content stack */}
         <div className="w-full flex flex-col items-center justify-center z-10 gap-5 sm:gap-[1.6cqw]">
-          {/* Top-right pill with calendar icon: December 2026 */}
+          {/* Top-right pill with calendar icon: January 2027 */}
           {/* On mobile: stacked at top, 13px. On desktop: positioned absolute top-right */}
           <div className="relative sm:absolute sm:top-[2.8cqw] sm:right-[max(7cqw,56px)] inline-flex items-center gap-1.5 sm:gap-[0.8cqw] rounded-full bg-white/90 border border-[#f3d7be] shadow-2xs font-semibold text-[#12295c] px-3 py-1 sm:px-[1.8cqw] sm:py-[0.5cqw] text-[13px] sm:text-[1.7cqw]">
             <CalendarDays className="w-3.5 h-3.5 sm:w-[2cqw] sm:h-[2cqw] text-[#ff6600] shrink-0" />
@@ -253,7 +253,7 @@ export function PromoBanner() {
   return createPortal(modalContent, document.body);
 }
 
-// TEMPORARY: remove after the 10 Jan 2027 results announcement
+// TEMPORARY: remove after the 10 Feb 2027 results announcement
 /** Dynamic deadline chip that shows the deadline date and switches to "ended" on a 1s tick. */
 function DeadlineChips() {
   const [closed, setClosed] = useState(() => isGrantDeadlinePassed());
